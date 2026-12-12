@@ -1,8 +1,21 @@
-# PROJRIX.
+<p align="center">
+  <img src="frontend/app/icon.svg" alt="PROJRIX. Logo" width="72" height="72" />
+</p>
 
-**Pakistan's National Student Academic Project Discovery Platform**
+<h1 align="center">PROJRIX.</h1>
 
-Built for the **AWS × IEEE HACKDAY** hackathon. `PROJRIX.` connects university students across Pakistan to publish, discover, and learn from academic projects, final-year capstones (FYPs), and semester prototypes across any university, department, and semester.
+<p align="center">
+  <strong>Pakistan's National Student Academic Project Discovery Platform</strong><br/>
+  <em>Discover. Learn. Build. Inspire.</em>
+</p>
+
+<p align="center">
+  An editorial-grade digital archive connecting university students, researchers, and builders across every campus and academic discipline in Pakistan.
+</p>
+
+---
+
+`PROJRIX.` is a full-stack academic publication and project discovery platform where university students across Pakistan publish, showcase, and explore capstone projects, research prototypes, and semester builds across any university, department, and semester.
 
 ---
 
@@ -154,9 +167,10 @@ cd backend
 
 ## Team Contributions
 
-- *Member 1 — Placeholder (Backend API, Database & Auth)*
-- *Member 2 — Placeholder (Frontend UI, Design System & Pages)*
-- *Member 3 — Placeholder (Deployment, Testing & Documentation)*
+`PROJRIX.` was conceptualized, designed, and engineered collaboratively from end to end by:
+
+- **Muhammad Faiq Imran** — Co-Creator & Full-Stack Builder *(jointly contributed across product architecture, UI/UX design system, frontend & backend implementation, database modeling, authentication, testing, and deployment)*
+- **Muhammad Areeb Khan** — Co-Creator & Full-Stack Builder *(jointly contributed across product architecture, UI/UX design system, frontend & backend implementation, database modeling, authentication, testing, and deployment)*
 
 ---
 
