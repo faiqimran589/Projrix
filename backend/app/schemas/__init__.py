@@ -1,0 +1,53 @@
+from app.schemas.auth import (
+    GoogleLoginRequest,
+    LoginRequest,
+    ProfileUpdateRequest,
+    PublicStudentDetail,
+    PublicStudentSummary,
+    RegisterRequest,
+    UserMeResponse,
+)
+from app.schemas.engagement import ReportCreateRequest, ReportOut, ReportPatchRequest
+from app.schemas.project import (
+    PaginatedProjectsOut,
+    ProjectContributorIn,
+    ProjectContributorOut,
+    ProjectCreateRequest,
+    ProjectDetailOut,
+    ProjectImageIn,
+    ProjectImageOut,
+    ProjectListItem,
+    ProjectPatchRequest,
+    ProjectUpdateIn,
+    ProjectUpdateOut,
+    TechnologyOut,
+)
+from app.schemas.university import DepartmentOut, UniversityDetailOut, UniversityOut
+
+__all__ = [
+    "RegisterRequest",
+    "LoginRequest",
+    "GoogleLoginRequest",
+    "ProfileUpdateRequest",
+    "UserMeResponse",
+    "PublicStudentSummary",
+    "PublicStudentDetail",
+    "UniversityOut",
+    "UniversityDetailOut",
+    "DepartmentOut",
+    "TechnologyOut",
+    "ProjectImageIn",
+    "ProjectImageOut",
+    "ProjectContributorIn",
+    "ProjectContributorOut",
+    "ProjectUpdateIn",
+    "ProjectUpdateOut",
+    "ProjectCreateRequest",
+    "ProjectPatchRequest",
+    "ProjectListItem",
+    "ProjectDetailOut",
+    "PaginatedProjectsOut",
+    "ReportCreateRequest",
+    "ReportPatchRequest",
+    "ReportOut",
+]

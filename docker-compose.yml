@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: projrix_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: projrix
+      POSTGRES_PASSWORD: projrix_dev_password
+      POSTGRES_DB: projrix
+    ports:
+      - "5432:5432"
+    volumes:
+      - projrix_pgdata:/var/lib/postgresql/data
+
+volumes:
+  projrix_pgdata:

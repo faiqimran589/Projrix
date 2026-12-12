@@ -1,0 +1,11 @@
+{
+  "name": "projrix",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "powershell -NoProfile -Command \"Set-Location backend; .\\.venv\\Scripts\\alembic.exe upgrade head; .\\.venv\\Scripts\\python.exe seed.py\"",
+    "dev": "powershell -NoProfile -Command \"$p = Start-Process -PassThru -NoNewWindow -FilePath 'backend\\.venv\\Scripts\\python.exe' -ArgumentList '-m','uvicorn','app.main:app','--reload','--host','127.0.0.1','--port','8080' -WorkingDirectory 'backend'; try { npm --prefix frontend run dev } finally { if ($p -and !$p.HasExited) { Stop-Process -Id $p.Id -Force } }\"",
+    "build": "npm --prefix frontend run build",
+    "test": "powershell -NoProfile -Command \"Set-Location backend; .\\.venv\\Scripts\\python.exe -m pytest -v\""
+  }
+}
