@@ -109,7 +109,7 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
   };
 
   return (
-    <main className="relative flex-1 px-gutter-lg md:px-10 py-4 md:py-6 flex items-center overflow-hidden min-h-[calc(100vh-5rem)]">
+    <main className="relative flex-1 px-gutter-lg md:px-10 py-4 md:py-6 flex items-center overflow-hidden min-h-[calc(100vh-5rem)] lg:h-[calc(100vh-5rem)]">
       {/* Sweeping Light-Rose Architectural Wave */}
       <div
         className="hidden lg:block absolute inset-y-0 right-0 w-[50%] pointer-events-none overflow-hidden z-0"
