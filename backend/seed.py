@@ -7,6 +7,7 @@ import os
 import secrets
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.security import hash_password
 from app.db.session import SessionLocal
 from app.models import (
@@ -289,8 +290,9 @@ def seed() -> None:
             print("Database already seeded. Skipping.")
             return
 
-        student_pw = os.environ.get("SEED_STUDENT_PASSWORD") or secrets.token_urlsafe(16)
-        admin_pw = os.environ.get("SEED_ADMIN_PASSWORD") or secrets.token_urlsafe(16)
+        settings = get_settings()
+        student_pw = settings.SEED_STUDENT_PASSWORD or os.environ.get("SEED_STUDENT_PASSWORD") or secrets.token_urlsafe(16)
+        admin_pw = settings.SEED_ADMIN_PASSWORD or os.environ.get("SEED_ADMIN_PASSWORD") or secrets.token_urlsafe(16)
 
         uni_map = {}
         dept_map = {}
