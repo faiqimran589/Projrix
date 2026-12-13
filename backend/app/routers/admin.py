@@ -119,6 +119,17 @@ def update_admin_student(
             user.department_id = resolved_dept_id
     for k, v in data.items():
         setattr(user, k, v.strip() if isinstance(v, str) else v)
+
+    # Sync existing projects owned by this student if department or degree changed
+    proj_updates = {}
+    if dept_name is not None and user.department_id is not None:
+        proj_updates["department_id"] = user.department_id
+    if "degree_program" in data and user.degree_program is not None:
+        proj_updates["degree_program"] = user.degree_program
+    if proj_updates:
+        db.query(Project).filter(Project.owner_id == user.id).update(
+            proj_updates, synchronize_session=False
+        )
     db.commit()
     return {"id": user.id, "full_name": user.full_name, "role": user.role, "is_blocked": user.is_blocked}
 
