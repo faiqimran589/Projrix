@@ -41,8 +41,20 @@ export function ProjectForm({ mode, initialProject }: ProjectFormProps) {
     initialProject?.images.map((i) => ({ url: i.url, caption: i.caption || undefined })) || []
   );
   const [contributors, setContributors] = useState<Array<{ user_id: number | null; name: string; role: string }>>(
-    initialProject?.contributors.map((c) => ({ user_id: c.user_id ?? null, name: c.name, role: c.role || "" })) || []
+    initialProject?.contributors?.map((c) => ({ user_id: c.user_id ?? null, name: c.name, role: c.role || "" })) || []
   );
+
+  useEffect(() => {
+    if (initialProject?.contributors) {
+      setContributors(
+        initialProject.contributors.map((c) => ({
+          user_id: c.user_id ?? null,
+          name: c.name,
+          role: c.role || "",
+        }))
+      );
+    }
+  }, [initialProject]);
   const [contribUserId, setContribUserId] = useState<number | null>(null);
   const [studentSuggestions, setStudentSuggestions] = useState<Array<{ id: number; full_name: string; university?: { name: string } | null }>>([]);
   const [contribName, setContribName] = useState("");

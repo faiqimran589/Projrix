@@ -7,6 +7,7 @@ from app.models.project import (
     ProjectImage,
     ProjectContributor,
     ProjectUpdate,
+    ProjectView,
 )
 from app.models.engagement import Bookmark, Report
 

@@ -1,7 +1,9 @@
+import hashlib
 import math
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import or_
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.dependencies import get_current_user, get_current_user_optional
@@ -14,6 +16,7 @@ from app.models import (
     ProjectContributor,
     ProjectImage,
     ProjectUpdate,
+    ProjectView,
     Technology,
     University,
     User,
@@ -180,6 +183,7 @@ def get_my_projects(
 @router.get("/{project_id}", response_model=ProjectDetailOut)
 def get_project_detail(
     project_id: int,
+    request: Request,
     current_user: Optional[User] = Depends(get_current_user_optional),
     db: Session = Depends(get_db),
 ):
@@ -192,9 +196,22 @@ def get_project_detail(
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    project.view_count += 1
-    db.commit()
-    db.refresh(project)
+    # Record at most one unique view per authenticated user or anonymous visitor
+    try:
+        with db.begin_nested():
+            if current_user:
+                db.add(ProjectView(project_id=project.id, user_id=current_user.id))
+            else:
+                ip = request.client.host if request.client else "unknown"
+                ua = request.headers.get("user-agent", "")
+                vkey = hashlib.sha256(f"{ip}:{ua}".encode("utf-8")).hexdigest()[:64]
+                db.add(ProjectView(project_id=project.id, visitor_key=vkey))
+            db.flush()
+        project.view_count += 1
+        db.commit()
+        db.refresh(project)
+    except IntegrityError:
+        pass
 
     is_bookmarked = False
     if current_user:
