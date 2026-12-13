@@ -63,6 +63,8 @@ export default function StudentsCommunityPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md mt-8 pt-6 border-t border-divider-line">
             <input
+              id="students-search"
+              name="search"
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -71,6 +73,8 @@ export default function StudentsCommunityPage() {
               className="rounded border border-divider-line bg-pure-white px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:outline-none"
             />
             <select
+              id="students-university"
+              name="university_id"
               value={universityId}
               onChange={(e) => {
                 setUniversityId(e.target.value);
@@ -87,6 +91,8 @@ export default function StudentsCommunityPage() {
               ))}
             </select>
             <select
+              id="students-department"
+              name="department_id"
               value={departmentId}
               onChange={(e) => setDepartmentId(e.target.value)}
               aria-label="Filter by department"
@@ -100,6 +106,8 @@ export default function StudentsCommunityPage() {
               ))}
             </select>
             <select
+              id="students-semester"
+              name="semester"
               value={semester}
               onChange={(e) => setSemester(e.target.value)}
               aria-label="Filter by semester"
