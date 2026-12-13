@@ -222,9 +222,9 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
                 Student Projects
               </span>
             </div>
-            <div className="w-px h-10 bg-divider-line" />
+            <div className="h-8 w-px bg-divider-line" aria-hidden="true" />
             <div>
-              <span className="font-headline text-display-serif-sm text-on-surface block tabular-nums">
+              <span className="font-headline text-headline-lg text-on-surface block leading-none tabular-nums">
                 {stats ? stats.total_students : "—"}
               </span>
               <span className="font-label text-label-sm uppercase text-on-surface-variant">
