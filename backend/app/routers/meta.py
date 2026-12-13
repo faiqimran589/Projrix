@@ -27,7 +27,7 @@ def get_universities(
     city: Optional[str] = Query(default=None, max_length=100),
     db: Session = Depends(get_db),
 ):
-    query = db.query(University)
+    query = db.query(University).filter(University.status == "active")
     if q:
         term = f"%{q.strip()}%"
         query = query.filter(University.name.ilike(term) | University.city.ilike(term))

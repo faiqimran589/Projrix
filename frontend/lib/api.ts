@@ -17,8 +17,50 @@ export interface University extends UniversityMini {
   department_count: number;
 }
 
+export interface UniversityCampus {
+  id: number;
+  name: string;
+  short_description?: string | null;
+  detailed_description?: string | null;
+  address?: string | null;
+  city: string;
+  province?: string | null;
+  contact_number?: string | null;
+  status: string;
+  is_primary?: boolean;
+}
+
+export interface UniversityFaculty {
+  id: number;
+  name: string;
+  description?: string | null;
+  campus_id?: number | null;
+}
+
+export interface UniversityProgram {
+  id: number;
+  name: string;
+  level: string;
+  campus_id?: number | null;
+  department_id: number;
+}
+
 export interface UniversityDetail extends University {
-  departments: DepartmentMini[];
+  short_description?: string | null;
+  full_description?: string | null;
+  website?: string | null;
+  contact_email?: string | null;
+  contact_number?: string | null;
+  main_address?: string | null;
+  province?: string | null;
+  country?: string | null;
+  university_type?: string | null;
+  established_year?: number | null;
+  status?: string | null;
+  campuses?: UniversityCampus[];
+  faculties?: UniversityFaculty[];
+  departments: (DepartmentMini & { discipline?: string | null; faculty_id?: number | null; campus_id?: number | null })[];
+  degree_programs?: UniversityProgram[];
 }
 
 export interface UserMe {

@@ -99,12 +99,20 @@ export default function UniversityProfilePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start mt-6">
             <div className="lg:col-span-8 flex flex-col gap-4">
               <span className="font-label text-label-sm uppercase text-primary">
-                {university ? `${university.city}, Pakistan` : "Loading..."}
-                {university?.email_domain ? ` · @${university.email_domain}` : ""}
+                {university
+                  ? `${university.city}${university.province ? `, ${university.province}` : ""}, ${university.country || "Pakistan"}`
+                  : "Loading..."}
+                {university?.university_type ? ` · ${university.university_type}` : ""}
+                {university?.established_year ? ` · Est. ${university.established_year}` : ""}
               </span>
               <h1 className="font-headline text-display-serif-lg-mobile md:text-display-serif-lg text-on-surface">
                 {university ? university.name : "Loading University..."}
               </h1>
+              {university?.short_description && (
+                <p className="font-body text-body-lg text-on-surface-variant max-w-3xl">
+                  {university.short_description}
+                </p>
+              )}
               {university && university.departments.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-2">
                   <button
@@ -167,6 +175,164 @@ export default function UniversityProfilePage() {
           </div>
         </div>
       </section>
+
+      {/* UNIVERSITY OVERVIEW, CAMPUSES & ACADEMIC STRUCTURE */}
+      {university && (
+        <section className="w-full border-b border-divider-line bg-pure-white">
+          <div className="max-w-[1440px] mx-auto px-gutter-lg md:px-page-margin py-8 space-y-8">
+            {/* Overview & Contact */}
+            {(university.full_description ||
+              university.website ||
+              university.contact_email ||
+              university.contact_number ||
+              university.main_address) && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+                {university.full_description && (
+                  <div className="lg:col-span-7 space-y-2">
+                    <h2 className="font-label text-label-sm uppercase text-primary">
+                      About {university.name}
+                    </h2>
+                    <p className="font-body text-body-md text-on-surface whitespace-pre-line">
+                      {university.full_description}
+                    </p>
+                  </div>
+                )}
+                <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4 border border-divider-line bg-surface p-5">
+                  {university.main_address && (
+                    <div className="sm:col-span-2">
+                      <span className="font-label text-label-sm uppercase text-on-surface-variant block">
+                        Main Campus Address
+                      </span>
+                      <span className="font-body text-body-sm text-on-surface">
+                        {university.main_address}
+                      </span>
+                    </div>
+                  )}
+                  {university.website && (
+                    <div>
+                      <span className="font-label text-label-sm uppercase text-on-surface-variant block">
+                        Website
+                      </span>
+                      <a
+                        href={university.website.startsWith("http") ? university.website : `https://${university.website}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-body text-body-sm text-primary hover:underline break-all"
+                      >
+                        {university.website}
+                      </a>
+                    </div>
+                  )}
+                  {university.contact_email && (
+                    <div>
+                      <span className="font-label text-label-sm uppercase text-on-surface-variant block">
+                        Official Email
+                      </span>
+                      <span className="font-body text-body-sm text-on-surface break-all">
+                        {university.contact_email}
+                      </span>
+                    </div>
+                  )}
+                  {university.contact_number && (
+                    <div>
+                      <span className="font-label text-label-sm uppercase text-on-surface-variant block">
+                        Contact Number
+                      </span>
+                      <span className="font-body text-body-sm text-on-surface">
+                        {university.contact_number}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Campuses */}
+            {university.campuses && university.campuses.length > 0 && (
+              <div className="space-y-3">
+                <h2 className="font-label text-label-sm uppercase text-primary">
+                  Campuses ({university.campuses.length})
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {university.campuses.map((c) => (
+                    <div key={c.id} className="border border-divider-line bg-surface p-4 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-title text-label-lg text-on-surface">{c.name}</h3>
+                        {c.is_primary && (
+                          <span className="bg-primary text-on-primary px-2 py-0.5 font-label text-[10px] uppercase">
+                            Primary
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-body text-body-sm text-on-surface-variant">
+                        {c.city}{c.province ? `, ${c.province}` : ""}
+                      </p>
+                      {c.address && (
+                        <p className="font-body text-body-sm text-on-surface">{c.address}</p>
+                      )}
+                      {c.short_description && (
+                        <p className="font-body text-body-sm text-on-surface-variant">{c.short_description}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Academic Structure */}
+            {((university.faculties && university.faculties.length > 0) ||
+              university.departments.length > 0 ||
+              (university.degree_programs && university.degree_programs.length > 0)) && (
+              <div className="space-y-3">
+                <h2 className="font-label text-label-sm uppercase text-primary">
+                  Academic Structure
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {university.faculties && university.faculties.length > 0 && (
+                    <div className="border border-divider-line bg-surface p-4 space-y-2">
+                      <h3 className="font-label text-label-sm uppercase text-on-surface-variant">
+                        Faculties ({university.faculties.length})
+                      </h3>
+                      <ul className="space-y-1 font-body text-body-sm text-on-surface">
+                        {university.faculties.map((f) => (
+                          <li key={f.id}>• {f.name}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div className="border border-divider-line bg-surface p-4 space-y-2">
+                    <h3 className="font-label text-label-sm uppercase text-on-surface-variant">
+                      Departments ({university.departments.length})
+                    </h3>
+                    <ul className="space-y-1 font-body text-body-sm text-on-surface">
+                      {university.departments.map((d) => (
+                        <li key={d.id}>
+                          • {d.name}
+                          {d.discipline ? <span className="text-on-surface-variant"> ({d.discipline})</span> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  {university.degree_programs && university.degree_programs.length > 0 && (
+                    <div className="border border-divider-line bg-surface p-4 space-y-2">
+                      <h3 className="font-label text-label-sm uppercase text-on-surface-variant">
+                        Degree Programs ({university.degree_programs.length})
+                      </h3>
+                      <ul className="space-y-1 font-body text-body-sm text-on-surface">
+                        {university.degree_programs.map((p) => (
+                          <li key={p.id}>
+                            • {p.name} <span className="text-on-surface-variant">({p.level})</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* DEDICATED UNIVERSITY FILTER PANEL */}
       <section className="w-full border-b border-divider-line bg-surface-container">
