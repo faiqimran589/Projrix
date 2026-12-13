@@ -377,12 +377,21 @@ def update_project(
         setattr(project, key, val)
 
     if contribs is not None:
-        project.contributors.clear()
+        db.query(ProjectContributor).filter(ProjectContributor.project_id == project.id).delete(
+            synchronize_session=False
+        )
+        db.flush()
         for c in contribs:
-            project.contributors.append(
+            raw_uid = c.get("user_id")
+            uid = int(raw_uid) if raw_uid not in (None, "", 0) else None
+            name = (c.get("name") or "").strip()
+            if not name:
+                continue
+            db.add(
                 ProjectContributor(
-                    user_id=c.get("user_id"),
-                    name=c["name"].strip(),
+                    project_id=project.id,
+                    user_id=uid,
+                    name=name,
                     role=(c.get("role") or "").strip(),
                 )
             )
