@@ -498,11 +498,10 @@ export function ProjectForm({ mode, initialProject }: ProjectFormProps) {
             </label>
           </div>
 
-          {mode === "create" && (
-            <div className="flex flex-col gap-2">
-              <span className="font-label text-label-md text-on-surface">
-                Team Contributors
-              </span>
+          <div className="flex flex-col gap-2">
+            <span className="font-label text-label-md text-on-surface">
+              Team Contributors
+            </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div className="relative">
                   <input
@@ -579,7 +578,6 @@ export function ProjectForm({ mode, initialProject }: ProjectFormProps) {
                 </div>
               )}
             </div>
-          )}
         </div>
       </div>
 
