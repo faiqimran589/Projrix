@@ -27,6 +27,8 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
   const [universities, setUniversities] = useState<University[]>([]);
   const [departments, setDepartments] = useState<Array<{ id: number; name: string }>>([]);
   const [loadingDepts, setLoadingDepts] = useState(false);
+  const [degreePrograms, setDegreePrograms] = useState<Array<{ id: number; name: string; level: string }>>([]);
+  const [loadingPrograms, setLoadingPrograms] = useState(false);
 
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -71,6 +73,24 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
       .catch(() => setDepartments([]))
       .finally(() => setLoadingDepts(false));
   }, [selectedUniName, universities]);
+
+  const selectedDeptName = registerForm.watch("department_name");
+  useEffect(() => {
+    registerForm.setValue("degree_program", "");
+    const dName = selectedDeptName?.trim().toLowerCase() || "";
+    const matchedDept = departments.find((d) => d.name.trim().toLowerCase() === dName);
+    if (!matchedDept) {
+      setDegreePrograms([]);
+      return;
+    }
+    setLoadingPrograms(true);
+    apiFetch<Array<{ id: number; name: string; level: string }>>(
+      `/meta/degree-programs?department_id=${matchedDept.id}`
+    )
+      .then((res) => setDegreePrograms(res))
+      .catch(() => setDegreePrograms([]))
+      .finally(() => setLoadingPrograms(false));
+  }, [selectedDeptName, departments]);
 
   const handlePostAuth = (me: UserMe) => {
     setUser(me);
@@ -507,11 +527,24 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
                         <span className="font-label text-label-sm uppercase text-on-surface">
                           Degree *
                         </span>
-                        <input
+                        <select
                           {...registerForm.register("degree_program")}
-                          placeholder="e.g. BS CS, BBA, MBBS"
-                          className="rounded border border-divider-line bg-surface px-2.5 py-1.5 font-body text-body-sm"
-                        />
+                          disabled={loadingPrograms || degreePrograms.length === 0}
+                          className="rounded border border-divider-line bg-surface px-2.5 py-1.5 font-body text-body-sm disabled:opacity-60"
+                        >
+                          <option value="">
+                            {loadingPrograms
+                              ? "Loading degrees..."
+                              : degreePrograms.length === 0
+                              ? "No degree programs available yet"
+                              : "Select degree program..."}
+                          </option>
+                          {degreePrograms.map((p) => (
+                            <option key={p.id} value={p.name}>
+                              {p.name}
+                            </option>
+                          ))}
+                        </select>
                       </label>
                     </div>
 
