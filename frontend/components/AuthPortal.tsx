@@ -25,6 +25,8 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
   const [authError, setAuthError] = useState<string | null>(null);
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [universities, setUniversities] = useState<University[]>([]);
+  const [departments, setDepartments] = useState<Array<{ id: number; name: string }>>([]);
+  const [loadingDepts, setLoadingDepts] = useState(false);
 
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -53,6 +55,22 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
       })
       .catch(() => {});
   }, []);
+
+  const selectedUniName = registerForm.watch("university_name");
+  useEffect(() => {
+    registerForm.setValue("department_name", "");
+    const name = selectedUniName?.trim().toLowerCase() || "";
+    const matched = universities.find((u) => u.name.trim().toLowerCase() === name);
+    if (!matched) {
+      setDepartments([]);
+      return;
+    }
+    setLoadingDepts(true);
+    apiFetch<Array<{ id: number; name: string }>>(`/meta/departments?university_id=${matched.id}`)
+      .then((res) => setDepartments(res))
+      .catch(() => setDepartments([]))
+      .finally(() => setLoadingDepts(false));
+  }, [selectedUniName, universities]);
 
   const handlePostAuth = (me: UserMe) => {
     setUser(me);
@@ -425,27 +443,46 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
                           placeholder="e.g. Computer Science"
                           className="rounded border border-divider-line bg-surface px-2.5 py-1.5 font-body text-body-sm"
                         />
-                        {registerForm.watch("university_name")?.trim().toUpperCase().includes("NUTECH") && (
-                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                            <span className="font-label text-[10px] uppercase text-on-surface-variant">
-                              Suggestions:
-                            </span>
-                            {["SEECS", "NUSIT"].map((dept) => (
-                              <button
-                                key={dept}
-                                type="button"
-                                onClick={() =>
-                                  registerForm.setValue("department_name", dept, {
-                                    shouldValidate: true,
-                                  })
-                                }
-                                className="rounded-full border border-divider-line bg-surface-container px-2.5 py-0.5 font-label text-label-sm text-on-surface hover:border-primary hover:text-primary transition-colors"
-                              >
-                                {dept}
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                        {(() => {
+                          const uniName = registerForm.watch("university_name")?.trim().toLowerCase() || "";
+                          const matchedUni = universities.find((u) => u.name.trim().toLowerCase() === uniName);
+                          if (!matchedUni) return null;
+                          if (loadingDepts) {
+                            return (
+                              <span className="font-label text-[10px] text-on-surface-variant mt-1">
+                                Loading departments...
+                              </span>
+                            );
+                          }
+                          if (departments.length === 0) {
+                            return (
+                              <span className="font-label text-[10px] text-on-surface-variant mt-1">
+                                No departments available yet.
+                              </span>
+                            );
+                          }
+                          return (
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                              <span className="font-label text-[10px] uppercase text-on-surface-variant">
+                                Suggestions:
+                              </span>
+                              {departments.map((dept) => (
+                                <button
+                                  key={dept.id}
+                                  type="button"
+                                  onClick={() =>
+                                    registerForm.setValue("department_name", dept.name, {
+                                      shouldValidate: true,
+                                    })
+                                  }
+                                  className="rounded-full border border-divider-line bg-surface-container px-2.5 py-0.5 font-label text-label-sm text-on-surface hover:border-primary hover:text-primary transition-colors"
+                                >
+                                  {dept.name}
+                                </button>
+                              ))}
+                            </div>
+                          );
+                        })()}
                         {registerForm.formState.errors.department_name && (
                           <span className="text-body-sm text-error">
                             {registerForm.formState.errors.department_name.message}
