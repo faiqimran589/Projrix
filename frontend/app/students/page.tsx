@@ -173,6 +173,13 @@ export default function StudentsCommunityPage() {
                             Semester {st.semester}
                           </span>
                         )}
+                        <span
+                          className="inline-flex items-center gap-1 font-label text-label-sm text-on-surface-variant tabular-nums"
+                          title="Profile views"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          {st.profile_view_count ?? 0}
+                        </span>
                       </div>
                     </div>
 
