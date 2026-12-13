@@ -100,8 +100,11 @@ def update_admin_student(
     user = db.get(User, student_id)
     if not user:
         raise HTTPException(status_code=404, detail="Student not found")
-    if student_id == admin_user.id and payload.is_blocked:
-        raise HTTPException(status_code=400, detail="Cannot block your own admin account")
+    if user.role == "admin":
+        if payload.is_blocked:
+            raise HTTPException(status_code=403, detail="Protected administrator account cannot be blocked")
+        if payload.role is not None and payload.role != "admin":
+            raise HTTPException(status_code=403, detail="Protected administrator role cannot be modified")
     for k, v in payload.model_dump(exclude_unset=True).items():
         setattr(user, k, v.strip() if isinstance(v, str) else v)
     db.commit()
@@ -114,11 +117,11 @@ def delete_admin_student(
     admin_user: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    if student_id == admin_user.id:
-        raise HTTPException(status_code=400, detail="Cannot delete your own admin account")
     user = db.get(User, student_id)
     if not user:
         raise HTTPException(status_code=404, detail="Student not found")
+    if student_id == admin_user.id or user.role == "admin":
+        raise HTTPException(status_code=403, detail="Protected administrator account cannot be deleted")
     db.delete(user)
     db.commit()
 
