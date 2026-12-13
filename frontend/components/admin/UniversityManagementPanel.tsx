@@ -102,6 +102,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
   const [showAddModal, setShowAddModal] = useState(false);
   const [uniForm, setUniForm] = useState(emptyUniForm);
   const [savingUni, setSavingUni] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
 
   const [selectedUni, setSelectedUni] = useState<AdminUniversityFull | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>("overview");
@@ -196,15 +197,19 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
     e.preventDefault();
     if (!selectedUni) return;
     setSavingUni(true);
+    setSaveSuccess(null);
     try {
-      await apiFetch(`/admin/universities/${selectedUni.id}`, {
+      const updated = await apiFetch<AdminUniversityFull>(`/admin/universities/${selectedUni.id}`, {
         method: "PATCH",
         body: JSON.stringify({
           ...editUniForm,
           established_year: editUniForm.established_year ? Number(editUniForm.established_year) : null,
         }),
       });
+      setSelectedUni({ ...selectedUni, ...updated });
+      await loadUniversityDetails(selectedUni);
       await onRefresh();
+      setSaveSuccess("University changes saved to database.");
     } catch (err) {
       onError(err instanceof Error ? err.message : "Failed to update university");
     } finally {
@@ -437,6 +442,11 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
         {detailTab === "overview" && (
           <form onSubmit={handleUpdateUniversity} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm space-y-5 p-6">
             <h3 className="text-sm font-bold text-[#171717]">University Profile &amp; Location</h3>
+            {saveSuccess && (
+              <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
+                {saveSuccess}
+              </div>
+            )}
             <div className="grid gap-4 md:grid-cols-2">
               <input
                 value={editUniForm.name}

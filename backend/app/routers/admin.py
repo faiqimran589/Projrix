@@ -357,9 +357,38 @@ def create_full_university(
     uni = University(**payload.model_dump())
     uni.name = uni.name.strip()
     db.add(uni)
+    db.flush()
+
+    # Automatically create exactly one Main Campus in the same transaction
+    main_campus = Campus(
+        university_id=uni.id,
+        name="Main Campus",
+        address=uni.main_address,
+        city=uni.city,
+        province=uni.province,
+        contact_number=uni.contact_number,
+        contact_email=uni.contact_email,
+        status=uni.status,
+    )
+    db.add(main_campus)
     db.commit()
     db.refresh(uni)
-    return {"id": uni.id, "name": uni.name, "city": uni.city, "status": uni.status}
+    return {
+        "id": uni.id,
+        "name": uni.name,
+        "city": uni.city,
+        "province": uni.province,
+        "country": uni.country,
+        "university_type": uni.university_type,
+        "established_year": uni.established_year,
+        "status": uni.status,
+        "short_description": uni.short_description,
+        "full_description": uni.full_description,
+        "website": uni.website,
+        "contact_email": uni.contact_email,
+        "contact_number": uni.contact_number,
+        "main_address": uni.main_address,
+    }
 
 
 @router.patch("/universities/{university_id}")
@@ -374,8 +403,52 @@ def update_university(
         raise HTTPException(status_code=404, detail="University not found")
     for k, v in payload.model_dump(exclude_unset=True).items():
         setattr(uni, k, v.strip() if isinstance(v, str) else v)
+
+    # Sync existing Main Campus without creating duplicates
+    main_campus = (
+        db.query(Campus)
+        .filter(Campus.university_id == uni.id, Campus.name == "Main Campus")
+        .first()
+    )
+    if main_campus:
+        main_campus.address = uni.main_address
+        main_campus.city = uni.city
+        main_campus.province = uni.province
+        main_campus.contact_number = uni.contact_number
+        main_campus.contact_email = uni.contact_email
+        main_campus.status = uni.status
+    elif uni.main_address:
+        db.add(
+            Campus(
+                university_id=uni.id,
+                name="Main Campus",
+                address=uni.main_address,
+                city=uni.city,
+                province=uni.province,
+                contact_number=uni.contact_number,
+                contact_email=uni.contact_email,
+                status=uni.status,
+            )
+        )
+
     db.commit()
-    return {"id": uni.id, "name": uni.name, "status": uni.status}
+    db.refresh(uni)
+    return {
+        "id": uni.id,
+        "name": uni.name,
+        "city": uni.city,
+        "province": uni.province,
+        "country": uni.country,
+        "university_type": uni.university_type,
+        "established_year": uni.established_year,
+        "status": uni.status,
+        "short_description": uni.short_description,
+        "full_description": uni.full_description,
+        "website": uni.website,
+        "contact_email": uni.contact_email,
+        "contact_number": uni.contact_number,
+        "main_address": uni.main_address,
+    }
 
 
 class AdminCampusCreate(BaseModel):
