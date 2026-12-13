@@ -31,7 +31,7 @@ class ProjectImageOut(ProjectImageIn):
 class ProjectContributorIn(BaseModel):
     user_id: Optional[int] = None
     name: str = Field(..., min_length=1, max_length=160)
-    role: str = Field(..., min_length=1, max_length=120)
+    role: str = Field(default="", max_length=120)
 
 
 class ProjectContributorOut(ProjectContributorIn):
