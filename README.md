@@ -19,6 +19,27 @@
 
 ---
 
+## Documentation
+
+Comprehensive technical documentation is available in the `docs/` directory:
+
+- [Requirements](docs/REQUIREMENTS.md) — Functional & non-functional requirements and user roles
+- [SRS](docs/SRS.md) — Software Requirements Specification & Use Case Diagram
+- [Architecture](docs/ARCHITECTURE.md) — System architecture & repository structure
+- [System Design](docs/SYSTEM_DESIGN.md) — Backend/frontend design & Project Submission Sequence Diagram
+- [Database Schema](docs/DATABASE_SCHEMA.md) — PostgreSQL tables, columns, indexes, and constraints
+- [ERD](docs/ERD.md) — Entity Relationship Diagram
+- [API Documentation](docs/API_DOCUMENTATION.md) — REST API endpoints and parameters
+- [Authentication](docs/AUTHENTICATION.md) — JWT, Google OAuth, blocking, and Auth Sequence Diagram
+- [User Stories](docs/USER_STORIES.md) — Visitor, Student, and Admin user stories
+- [Deployment](docs/DEPLOYMENT.md) — Local development & production deployment (Neon PostgreSQL, Cloudinary)
+- [Testing](docs/TESTING.md) — Backend `pytest`, frontend build, and manual verification
+- [Security](docs/SECURITY.md) — Argon2, HttpOnly cookies, rate limiting, and RBAC
+- [Contributing](docs/CONTRIBUTING.md) — Contribution guidelines
+- [Changelog](docs/CHANGELOG.md) — Release notes and recent updates
+
+---
+
 ## Problem Statement
 
 Every semester, thousands of undergraduate projects, hardware prototypes, and software systems built at Pakistani universities disappear into local drives and paper binders. Students have no unified way to see what peers at other campuses—or even in other departments—are building at their exact semester level, leading to duplicated effort and missed collaboration.
@@ -187,3 +208,39 @@ This project is open source under the [MIT License](LICENSE).
 - [Framer Motion](https://www.framer.com/motion/) & [Lucide Icons](https://lucide.dev/)
 - [FastAPI](https://fastapi.tiangolo.com/), [SQLAlchemy](https://www.sqlalchemy.org/), [Alembic](https://alembic.sqlalchemy.org/), and [Pydantic](https://docs.pydantic.dev/)
 - [Cloudinary](https://cloudinary.com/), [Google Auth](https://developers.google.com/identity), and [Neon](https://neon.tech/)
+
+
+---
+
+## Technical Reference (For Developers & AI Agents)
+
+This section provides a self-contained technical summary of the Projrix codebase for quick onboarding and future development.
+
+### 1. Stack & Architecture
+- **Frontend:** Next.js 15 (App Router, React 19, TypeScript, Tailwind CSS, Framer Motion, Radix UI, `react-hook-form` + `zod`) running on port `6001` in development, proxying `/api/*` to `BACKEND_URL`.
+- **Backend:** FastAPI (Python, SQLAlchemy 2.0, Alembic, Pydantic v2, `slowapi`, `argon2-cffi`, `pyjwt`, `google-auth`, `cloudinary`) running on port `8080`.
+- **Database:** PostgreSQL (Neon PostgreSQL in production; `postgres:16-alpine` via `docker-compose.yml` locally).
+- **Object Storage:** Cloudinary for project and profile image uploads (`/uploads`).
+
+### 2. User Roles & Authorization
+- **Visitor:** Public read access to `/`, `/discover`, `/universities`, `/students`, `/projects/[id]`, `/about`.
+- **Student (`role = "student"`):** Authenticated via `HttpOnly` JWT cookie (email/password with Argon2 or Google OAuth 2.0). Can submit/edit/delete own projects, bookmark projects (`/saved`), and report projects.
+- **Blocked Student (`is_blocked = true`):** Rejected at `/auth/login`, `/auth/google`, and `get_current_user` with `403 Forbidden` until unblocked by an admin.
+- **Administrator (`role = "admin"`):** Enforced by `require_admin` on `/admin/*`. Accesses `/portal-9x4k` Control Center (separated from student-only navigation) to manage students (Block/Unblock/Remove), projects (Approval status, `is_featured` toggle, Edit, Remove), universities, and reports.
+
+### 3. Database Schema & Migrations
+Managed via Alembic in `backend/alembic/versions/` (`0001_initial`, `0002_phone_and_approval`, `0003_block_featured_profile_views`):
+- **`users`:** `id`, `email`, `password_hash`, `google_sub`, `auth_provider`, `full_name`, `phone_number`, `avatar_url`, `university_id`, `department_id`, `degree_program`, `semester`, `section`, `bio`, `skills`, `github_url`, `linkedin_url`, `portfolio_url`, `is_university_email_verified`, `is_blocked`, `profile_view_count`, `role`, `profile_completed`, `created_at`.
+- **`projects`:** `id`, `owner_id`, `title`, `short_description`, `description`, `problem_statement`, `objectives`, `challenges`, `learnings`, `status` (`idea`, `in_progress`, `completed`), `approval_status` (`pending`, `approved`, `rejected`), `is_featured`, `category`, `university_id`, `department_id`, `degree_program`, `semester`, `section`, `course_name`, `academic_year`, `cover_image_url`, `view_count`, `created_at`, `updated_at`.
+- **Supporting tables:** `universities`, `departments`, `technologies`, `project_technologies`, `project_images`, `project_links`, `project_contributors`, `bookmarks`, `reports`.
+
+### 4. Key API Endpoints
+- `GET /health`
+- `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/logout`, `GET /auth/me`
+- `GET /projects` (supports `q`, `university_id`, `department_id`, `semester`, `status`, `category`, `technology`, `featured`, `sort=latest|oldest|most_viewed`), `GET /projects/{id}`, `POST /projects`, `PATCH /projects/{id}`, `DELETE /projects/{id}`
+- `GET /students` (supports `sort=name|most_viewed`), `GET /students/{id}` (increments `profile_view_count`), `PATCH /profiles/me`
+- `GET /admin/overview`, `GET/PATCH/DELETE /admin/students`, `GET/PATCH/DELETE /admin/projects`, `GET/POST/DELETE /admin/universities`, `GET/PATCH /admin/reports`
+
+### 5. SEO & Registration Rules
+- **SEO:** `frontend/app/robots.ts` (`/robots.txt`) and `frontend/app/sitemap.ts` (`/sitemap.xml`) index public routes while disallowing `/login`, `/register`, `/complete-profile`, `/my-projects`, `/saved`, `/settings/`, `/projects/new`, and `/portal-9x4k`.
+- **Department Suggestions:** Free-text entry for all universities, with automatic `SEECS` and `NUSIT` suggestions when `NUTECH` is entered during registration.
