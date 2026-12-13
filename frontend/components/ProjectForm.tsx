@@ -40,9 +40,11 @@ export function ProjectForm({ mode, initialProject }: ProjectFormProps) {
   const [images, setImages] = useState<Array<{ url: string; caption?: string }>>(
     initialProject?.images.map((i) => ({ url: i.url, caption: i.caption || undefined })) || []
   );
-  const [contributors, setContributors] = useState<Array<{ name: string; role: string }>>(
-    initialProject?.contributors.map((c) => ({ name: c.name, role: c.role })) || []
+  const [contributors, setContributors] = useState<Array<{ user_id: number | null; name: string; role: string }>>(
+    initialProject?.contributors.map((c) => ({ user_id: c.user_id ?? null, name: c.name, role: c.role || "" })) || []
   );
+  const [contribUserId, setContribUserId] = useState<number | null>(null);
+  const [studentSuggestions, setStudentSuggestions] = useState<Array<{ id: number; full_name: string; university?: { name: string } | null }>>([]);
   const [contribName, setContribName] = useState("");
   const [contribRole, setContribRole] = useState("");
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -114,14 +116,33 @@ export function ProjectForm({ mode, initialProject }: ProjectFormProps) {
     setNewTech("");
   };
 
+  const handleContribNameChange = async (val: string) => {
+    setContribName(val);
+    setContribUserId(null);
+    if (val.trim().length < 2) {
+      setStudentSuggestions([]);
+      return;
+    }
+    try {
+      const res = await apiFetch<Array<{ id: number; full_name: string; university?: { name: string } | null }>>(
+        `/students?q=${encodeURIComponent(val.trim())}&limit=6`
+      );
+      setStudentSuggestions(res);
+    } catch {
+      setStudentSuggestions([]);
+    }
+  };
+
   const addContributor = () => {
-    if (!contribName.trim() || !contribRole.trim()) return;
+    if (!contribName.trim()) return;
     setContributors((prev) => [
       ...prev,
-      { name: contribName.trim(), role: contribRole.trim() },
+      { user_id: contribUserId, name: contribName.trim(), role: contribRole.trim() },
     ]);
+    setContribUserId(null);
     setContribName("");
     setContribRole("");
+    setStudentSuggestions([]);
   };
 
   const onSubmit = async (values: ProjectFormValues) => {
@@ -139,7 +160,7 @@ export function ProjectForm({ mode, initialProject }: ProjectFormProps) {
               position: i,
             })),
             contributors: contributors.map((c) => ({
-              user_id: null,
+              user_id: c.user_id ?? null,
               name: c.name,
               role: c.role,
             })),
@@ -471,18 +492,41 @@ export function ProjectForm({ mode, initialProject }: ProjectFormProps) {
                 Team Contributors
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input
-                  type="text"
-                  value={contribName}
-                  onChange={(e) => setContribName(e.target.value)}
-                  placeholder="Student name"
-                  className="rounded border border-divider-line bg-pure-white px-3 py-2 font-body text-body-sm"
-                />
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={contribName}
+                    onChange={(e) => handleContribNameChange(e.target.value)}
+                    placeholder="Search registered student or enter name"
+                    className="w-full rounded border border-divider-line bg-pure-white px-3 py-2 font-body text-body-sm"
+                  />
+                  {studentSuggestions.length > 0 && (
+                    <div className="absolute z-20 mt-1 w-full rounded border border-divider-line bg-pure-white shadow-md max-h-48 overflow-y-auto">
+                      {studentSuggestions.map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => {
+                            setContribUserId(s.id);
+                            setContribName(s.full_name);
+                            setStudentSuggestions([]);
+                          }}
+                          className="w-full px-3 py-2 text-left text-xs hover:bg-surface-container flex flex-col"
+                        >
+                          <span className="font-semibold text-on-surface">{s.full_name}</span>
+                          {s.university?.name && (
+                            <span className="text-on-surface-variant">{s.university.name}</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <input
                   type="text"
                   value={contribRole}
                   onChange={(e) => setContribRole(e.target.value)}
-                  placeholder="Role (e.g. ML Lead)"
+                  placeholder="Role (optional, e.g. Team Lead)"
                   className="rounded border border-divider-line bg-pure-white px-3 py-2 font-body text-body-sm"
                 />
                 <button
@@ -500,7 +544,15 @@ export function ProjectForm({ mode, initialProject }: ProjectFormProps) {
                       key={idx}
                       className="inline-flex items-center gap-2 border border-divider-line bg-surface-container px-3 py-1 font-body text-body-sm"
                     >
-                      {c.name} ({c.role})
+                      <span>
+                        {c.name}
+                        {c.role ? ` (${c.role})` : ""}
+                      </span>
+                      {c.user_id && (
+                        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                          Linked
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={() =>
