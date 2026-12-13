@@ -387,12 +387,12 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
             <button
               type="button"
               onClick={() => setSelectedUni(null)}
-              className="text-xs font-semibold text-maroon-700 hover:underline"
+              className="text-xs font-semibold text-[#741F35] hover:underline"
             >
               &larr; Back to Universities
             </button>
-            <h2 className="mt-1 font-serif text-2xl font-bold text-ink">{selectedUni.name}</h2>
-            <p className="text-xs text-muted">
+            <h2 className="mt-1 font-serif text-2xl font-bold text-[#171717]">{selectedUni.name}</h2>
+            <p className="text-xs text-[#171717]/65">
               {selectedUni.city}{selectedUni.province ? `, ${selectedUni.province}` : ""} &middot;{" "}
               {selectedUni.university_type || "Public"} &middot; Status:{" "}
               <span className="font-semibold uppercase">{selectedUni.status || "active"}</span>
@@ -407,7 +407,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-2 border-b border-ink/10 pb-2">
+        <div className="flex flex-wrap gap-2 border-b border-[#E9E0D5] pb-2">
           {(
             [
               ["overview", "Overview"],
@@ -423,8 +423,8 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
               onClick={() => setDetailTab(key)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 detailTab === key
-                  ? "bg-maroon-700 text-white"
-                  : "bg-cream text-muted hover:text-ink"
+                  ? "bg-[#741F35] text-white"
+                  : "bg-[#F5F1E9] text-[#171717]/65 hover:text-[#171717]"
               }`}
             >
               {label}
@@ -432,23 +432,23 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
           ))}
         </div>
 
-        {loadingDetails && <p className="text-xs text-muted">Loading university hierarchy...</p>}
+        {loadingDetails && <p className="text-xs text-[#171717]/65">Loading university hierarchy...</p>}
 
         {detailTab === "overview" && (
-          <form onSubmit={handleUpdateUniversity} className="card-surface space-y-5 p-6">
-            <h3 className="text-sm font-bold text-ink">University Profile &amp; Location</h3>
+          <form onSubmit={handleUpdateUniversity} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm space-y-5 p-6">
+            <h3 className="text-sm font-bold text-[#171717]">University Profile &amp; Location</h3>
             <div className="grid gap-4 md:grid-cols-2">
               <input
                 value={editUniForm.name}
                 onChange={(e) => setEditUniForm({ ...editUniForm, name: e.target.value })}
                 placeholder="University Name *"
                 required
-                className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
               <select
                 value={editUniForm.university_type}
                 onChange={(e) => setEditUniForm({ ...editUniForm, university_type: e.target.value })}
-                className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               >
                 <option value="Public">Public</option>
                 <option value="Private">Private</option>
@@ -459,32 +459,32 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                 value={editUniForm.website}
                 onChange={(e) => setEditUniForm({ ...editUniForm, website: e.target.value })}
                 placeholder="Website URL"
-                className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
               <input
                 value={editUniForm.contact_email}
                 onChange={(e) => setEditUniForm({ ...editUniForm, contact_email: e.target.value })}
                 placeholder="Official Email Address"
                 type="email"
-                className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
               <input
                 value={editUniForm.contact_number}
                 onChange={(e) => setEditUniForm({ ...editUniForm, contact_number: e.target.value })}
                 placeholder="Contact Number"
-                className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
               <input
                 value={editUniForm.established_year}
                 onChange={(e) => setEditUniForm({ ...editUniForm, established_year: e.target.value })}
                 placeholder="Established Year"
                 type="number"
-                className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
               <select
                 value={editUniForm.status}
                 onChange={(e) => setEditUniForm({ ...editUniForm, status: e.target.value })}
-                className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -493,45 +493,45 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                 value={editUniForm.country}
                 onChange={(e) => setEditUniForm({ ...editUniForm, country: e.target.value })}
                 placeholder="Country"
-                className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
               <input
                 value={editUniForm.province}
                 onChange={(e) => setEditUniForm({ ...editUniForm, province: e.target.value })}
                 placeholder="Province"
-                className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
               <input
                 value={editUniForm.city}
                 onChange={(e) => setEditUniForm({ ...editUniForm, city: e.target.value })}
                 placeholder="City *"
                 required
-                className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
             </div>
             <input
               value={editUniForm.main_address}
               onChange={(e) => setEditUniForm({ ...editUniForm, main_address: e.target.value })}
               placeholder="Main Campus Address"
-              className="w-full rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="w-full rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
             <input
               value={editUniForm.short_description}
               onChange={(e) => setEditUniForm({ ...editUniForm, short_description: e.target.value })}
               placeholder="Short Description"
-              className="w-full rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="w-full rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
             <textarea
               value={editUniForm.full_description}
               onChange={(e) => setEditUniForm({ ...editUniForm, full_description: e.target.value })}
               placeholder="Full Description"
               rows={3}
-              className="w-full rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="w-full rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
             <button
               type="submit"
               disabled={savingUni}
-              className="rounded-lg bg-maroon-700 px-4 py-2 text-xs font-semibold text-white hover:bg-maroon-800 disabled:opacity-50"
+              className="rounded-lg bg-[#741F35] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5d182a] disabled:opacity-50"
             >
               {savingUni ? "Saving..." : "Save University Changes"}
             </button>
@@ -540,8 +540,8 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
 
         {detailTab === "campuses" && (
           <div className="space-y-4">
-            <form onSubmit={handleSaveCampus} className="card-surface space-y-3 p-5">
-              <h3 className="text-sm font-bold text-ink">
+            <form onSubmit={handleSaveCampus} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm space-y-3 p-5">
+              <h3 className="text-sm font-bold text-[#171717]">
                 {editingCampusId ? "Edit Campus" : "Add Campus"}
               </h3>
               <div className="grid gap-3 md:grid-cols-3">
@@ -550,37 +550,37 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                   onChange={(e) => setCampusForm({ ...campusForm, name: e.target.value })}
                   placeholder="Campus Name *"
                   required
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 />
                 <input
                   value={campusForm.city}
                   onChange={(e) => setCampusForm({ ...campusForm, city: e.target.value })}
                   placeholder="City *"
                   required
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 />
                 <input
                   value={campusForm.province}
                   onChange={(e) => setCampusForm({ ...campusForm, province: e.target.value })}
                   placeholder="Province"
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 />
                 <input
                   value={campusForm.contact_number}
                   onChange={(e) => setCampusForm({ ...campusForm, contact_number: e.target.value })}
                   placeholder="Contact Number"
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 />
                 <input
                   value={campusForm.address}
                   onChange={(e) => setCampusForm({ ...campusForm, address: e.target.value })}
                   placeholder="Campus Address"
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 />
                 <select
                   value={campusForm.status}
                   onChange={(e) => setCampusForm({ ...campusForm, status: e.target.value })}
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
@@ -590,19 +590,19 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                 value={campusForm.short_description}
                 onChange={(e) => setCampusForm({ ...campusForm, short_description: e.target.value })}
                 placeholder="Short Description"
-                className="w-full rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="w-full rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
               <textarea
                 value={campusForm.detailed_description}
                 onChange={(e) => setCampusForm({ ...campusForm, detailed_description: e.target.value })}
                 placeholder="Detailed Description"
                 rows={2}
-                className="w-full rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="w-full rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
               <div className="flex gap-2">
                 <button
                   type="submit"
-                  className="rounded-lg bg-maroon-700 px-4 py-2 text-xs font-semibold text-white hover:bg-maroon-800"
+                  className="rounded-lg bg-[#741F35] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5d182a]"
                 >
                   {editingCampusId ? "Update Campus" : "Add Campus"}
                 </button>
@@ -613,7 +613,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                       setEditingCampusId(null);
                       setCampusForm(emptyCampusForm);
                     }}
-                    className="rounded-lg border border-ink/15 px-3 py-2 text-xs font-semibold text-ink"
+                    className="rounded-lg border border-[#171717]/20 px-3 py-2 text-xs font-semibold text-[#171717]"
                   >
                     Cancel
                   </button>
@@ -623,10 +623,10 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
 
             <div className="space-y-2">
               {campuses.map((c) => (
-                <div key={c.id} className="card-surface flex items-center justify-between p-4">
+                <div key={c.id} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm flex items-center justify-between p-4">
                   <div>
-                    <p className="font-semibold text-ink">{c.name}</p>
-                    <p className="text-xs text-muted">
+                    <p className="font-semibold text-[#171717]">{c.name}</p>
+                    <p className="text-xs text-[#171717]/65">
                       {c.city}{c.province ? `, ${c.province}` : ""} &middot; {c.status}
                     </p>
                   </div>
@@ -646,7 +646,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                           status: c.status,
                         });
                       }}
-                      className="text-maroon-700 hover:underline"
+                      className="text-[#741F35] hover:underline"
                     >
                       Edit
                     </button>
@@ -666,8 +666,8 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
 
         {detailTab === "faculties" && (
           <div className="space-y-4">
-            <form onSubmit={handleSaveFaculty} className="card-surface space-y-3 p-5">
-              <h3 className="text-sm font-bold text-ink">
+            <form onSubmit={handleSaveFaculty} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm space-y-3 p-5">
+              <h3 className="text-sm font-bold text-[#171717]">
                 {editingFacultyId ? "Edit Faculty" : "Add Faculty"}
               </h3>
               <div className="grid gap-3 md:grid-cols-2">
@@ -676,12 +676,12 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                   onChange={(e) => setFacultyForm({ ...facultyForm, name: e.target.value })}
                   placeholder="Faculty Name *"
                   required
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 />
                 <select
                   value={facultyForm.campus_id}
                   onChange={(e) => setFacultyForm({ ...facultyForm, campus_id: e.target.value })}
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 >
                   <option value="">All / Main Campus</option>
                   {campuses.map((c) => (
@@ -693,21 +693,21 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                 value={facultyForm.description}
                 onChange={(e) => setFacultyForm({ ...facultyForm, description: e.target.value })}
                 placeholder="Description"
-                className="w-full rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                className="w-full rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
               />
               <button
                 type="submit"
-                className="rounded-lg bg-maroon-700 px-4 py-2 text-xs font-semibold text-white hover:bg-maroon-800"
+                className="rounded-lg bg-[#741F35] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5d182a]"
               >
                 {editingFacultyId ? "Update Faculty" : "Add Faculty"}
               </button>
             </form>
             <div className="space-y-2">
               {faculties.map((f) => (
-                <div key={f.id} className="card-surface flex items-center justify-between p-4">
+                <div key={f.id} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm flex items-center justify-between p-4">
                   <div>
-                    <p className="font-semibold text-ink">{f.name}</p>
-                    {f.description && <p className="text-xs text-muted">{f.description}</p>}
+                    <p className="font-semibold text-[#171717]">{f.name}</p>
+                    {f.description && <p className="text-xs text-[#171717]/65">{f.description}</p>}
                   </div>
                   <div className="flex gap-3 text-xs font-semibold">
                     <button
@@ -720,7 +720,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                           campus_id: f.campus_id ? String(f.campus_id) : "",
                         });
                       }}
-                      className="text-maroon-700 hover:underline"
+                      className="text-[#741F35] hover:underline"
                     >
                       Edit
                     </button>
@@ -740,8 +740,8 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
 
         {detailTab === "departments" && (
           <div className="space-y-4">
-            <form onSubmit={handleSaveDepartment} className="card-surface space-y-3 p-5">
-              <h3 className="text-sm font-bold text-ink">
+            <form onSubmit={handleSaveDepartment} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm space-y-3 p-5">
+              <h3 className="text-sm font-bold text-[#171717]">
                 {editingDeptId ? "Edit Department & Discipline" : "Add Department & Discipline"}
               </h3>
               <div className="grid gap-3 md:grid-cols-2">
@@ -750,18 +750,18 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                   onChange={(e) => setDeptForm({ ...deptForm, name: e.target.value })}
                   placeholder="Department Name *"
                   required
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 />
                 <input
                   value={deptForm.discipline}
                   onChange={(e) => setDeptForm({ ...deptForm, discipline: e.target.value })}
                   placeholder="Discipline (e.g. Computing, Engineering)"
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 />
                 <select
                   value={deptForm.campus_id}
                   onChange={(e) => setDeptForm({ ...deptForm, campus_id: e.target.value })}
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 >
                   <option value="">All / Main Campus</option>
                   {campuses.map((c) => (
@@ -771,7 +771,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                 <select
                   value={deptForm.faculty_id}
                   onChange={(e) => setDeptForm({ ...deptForm, faculty_id: e.target.value })}
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 >
                   <option value="">No Faculty Selected</option>
                   {faculties.map((f) => (
@@ -781,17 +781,17 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
               </div>
               <button
                 type="submit"
-                className="rounded-lg bg-maroon-700 px-4 py-2 text-xs font-semibold text-white hover:bg-maroon-800"
+                className="rounded-lg bg-[#741F35] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5d182a]"
               >
                 {editingDeptId ? "Update Department" : "Add Department"}
               </button>
             </form>
             <div className="space-y-2">
               {departments.map((d) => (
-                <div key={d.id} className="card-surface flex items-center justify-between p-4">
+                <div key={d.id} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm flex items-center justify-between p-4">
                   <div>
-                    <p className="font-semibold text-ink">{d.name}</p>
-                    <p className="text-xs text-muted">
+                    <p className="font-semibold text-[#171717]">{d.name}</p>
+                    <p className="text-xs text-[#171717]/65">
                       Discipline: {d.discipline || "—"}
                     </p>
                   </div>
@@ -807,7 +807,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                           faculty_id: d.faculty_id ? String(d.faculty_id) : "",
                         });
                       }}
-                      className="text-maroon-700 hover:underline"
+                      className="text-[#741F35] hover:underline"
                     >
                       Edit
                     </button>
@@ -827,8 +827,8 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
 
         {detailTab === "programs" && (
           <div className="space-y-4">
-            <form onSubmit={handleSaveProgram} className="card-surface space-y-3 p-5">
-              <h3 className="text-sm font-bold text-ink">
+            <form onSubmit={handleSaveProgram} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm space-y-3 p-5">
+              <h3 className="text-sm font-bold text-[#171717]">
                 {editingProgId ? "Edit Degree Program" : "Add Degree Program"}
               </h3>
               <div className="grid gap-3 md:grid-cols-2">
@@ -837,19 +837,19 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                   onChange={(e) => setProgForm({ ...progForm, name: e.target.value })}
                   placeholder="Program Name (e.g. BS Computer Science) *"
                   required
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 />
                 <input
                   value={progForm.level}
                   onChange={(e) => setProgForm({ ...progForm, level: e.target.value })}
                   placeholder="Level (BS, MS, PhD, BE, MBA)"
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 />
                 <select
                   value={progForm.department_id}
                   onChange={(e) => setProgForm({ ...progForm, department_id: e.target.value })}
                   required
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 >
                   <option value="">Select Department *</option>
                   {departments.map((d) => (
@@ -859,7 +859,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                 <select
                   value={progForm.campus_id}
                   onChange={(e) => setProgForm({ ...progForm, campus_id: e.target.value })}
-                  className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+                  className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
                 >
                   <option value="">All / Main Campus</option>
                   {campuses.map((c) => (
@@ -869,17 +869,17 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
               </div>
               <button
                 type="submit"
-                className="rounded-lg bg-maroon-700 px-4 py-2 text-xs font-semibold text-white hover:bg-maroon-800"
+                className="rounded-lg bg-[#741F35] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5d182a]"
               >
                 {editingProgId ? "Update Program" : "Add Program"}
               </button>
             </form>
             <div className="space-y-2">
               {programs.map((p) => (
-                <div key={p.id} className="card-surface flex items-center justify-between p-4">
+                <div key={p.id} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm flex items-center justify-between p-4">
                   <div>
-                    <p className="font-semibold text-ink">{p.name}</p>
-                    <p className="text-xs text-muted">Level: {p.level}</p>
+                    <p className="font-semibold text-[#171717]">{p.name}</p>
+                    <p className="text-xs text-[#171717]/65">Level: {p.level}</p>
                   </div>
                   <div className="flex gap-3 text-xs font-semibold">
                     <button
@@ -893,7 +893,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                           department_id: String(p.department_id),
                         });
                       }}
-                      className="text-maroon-700 hover:underline"
+                      className="text-[#741F35] hover:underline"
                     >
                       Edit
                     </button>
@@ -918,35 +918,35 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl font-bold text-ink">University Control Center</h2>
-          <p className="text-xs text-muted">
+          <h2 className="font-serif text-xl font-bold text-[#171717]">University Control Center</h2>
+          <p className="text-xs text-[#171717]/65">
             Manage universities, campuses, faculties, departments, programs, and disciplines.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowAddModal(!showAddModal)}
-          className="rounded-lg bg-maroon-700 px-4 py-2 text-xs font-semibold text-white hover:bg-maroon-800"
+          className="rounded-lg bg-[#741F35] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5d182a]"
         >
           {showAddModal ? "Close Form" : "+ Add University"}
         </button>
       </div>
 
       {showAddModal && (
-        <form onSubmit={handleCreateUniversity} className="card-surface space-y-5 p-6">
-          <h3 className="text-sm font-bold text-ink">Add New University</h3>
+        <form onSubmit={handleCreateUniversity} className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm space-y-5 p-6">
+          <h3 className="text-sm font-bold text-[#171717]">Add New University</h3>
           <div className="grid gap-4 md:grid-cols-2">
             <input
               value={uniForm.name}
               onChange={(e) => setUniForm({ ...uniForm, name: e.target.value })}
               placeholder="University Name *"
               required
-              className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
             <select
               value={uniForm.university_type}
               onChange={(e) => setUniForm({ ...uniForm, university_type: e.target.value })}
-              className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             >
               <option value="Public">Public</option>
               <option value="Private">Private</option>
@@ -957,32 +957,32 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
               value={uniForm.website}
               onChange={(e) => setUniForm({ ...uniForm, website: e.target.value })}
               placeholder="Website URL"
-              className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
             <input
               value={uniForm.contact_email}
               onChange={(e) => setUniForm({ ...uniForm, contact_email: e.target.value })}
               placeholder="Official Email Address"
               type="email"
-              className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
             <input
               value={uniForm.contact_number}
               onChange={(e) => setUniForm({ ...uniForm, contact_number: e.target.value })}
               placeholder="Contact Number"
-              className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
             <input
               value={uniForm.established_year}
               onChange={(e) => setUniForm({ ...uniForm, established_year: e.target.value })}
               placeholder="Established Year (e.g. 1991)"
               type="number"
-              className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
             <select
               value={uniForm.status}
               onChange={(e) => setUniForm({ ...uniForm, status: e.target.value })}
-              className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             >
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
@@ -991,54 +991,54 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
               value={uniForm.country}
               onChange={(e) => setUniForm({ ...uniForm, country: e.target.value })}
               placeholder="Country"
-              className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
             <input
               value={uniForm.province}
               onChange={(e) => setUniForm({ ...uniForm, province: e.target.value })}
               placeholder="Province"
-              className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
             <input
               value={uniForm.city}
               onChange={(e) => setUniForm({ ...uniForm, city: e.target.value })}
               placeholder="City *"
               required
-              className="rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+              className="rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
             />
           </div>
           <input
             value={uniForm.main_address}
             onChange={(e) => setUniForm({ ...uniForm, main_address: e.target.value })}
             placeholder="Main Campus Address"
-            className="w-full rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+            className="w-full rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
           />
           <input
             value={uniForm.short_description}
             onChange={(e) => setUniForm({ ...uniForm, short_description: e.target.value })}
             placeholder="Short Description"
-            className="w-full rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+            className="w-full rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
           />
           <textarea
             value={uniForm.full_description}
             onChange={(e) => setUniForm({ ...uniForm, full_description: e.target.value })}
             placeholder="Full Description"
             rows={3}
-            className="w-full rounded-lg border border-ink/15 bg-cream px-3 py-2 text-sm text-ink"
+            className="w-full rounded-lg border border-[#171717]/20 bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#171717]/50 focus:border-[#741F35] focus:outline-none focus:ring-2 focus:ring-[#741F35]/20"
           />
           <button
             type="submit"
             disabled={savingUni}
-            className="rounded-lg bg-maroon-700 px-5 py-2 text-xs font-semibold text-white hover:bg-maroon-800 disabled:opacity-50"
+            className="rounded-lg bg-[#741F35] px-5 py-2 text-xs font-semibold text-white hover:bg-[#5d182a] disabled:opacity-50"
           >
             {savingUni ? "Creating..." : "Create University"}
           </button>
         </form>
       )}
 
-      <div className="card-surface overflow-x-auto">
+      <div className="rounded-xl border border-[#E9E0D5] bg-white shadow-sm overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-ink/10 bg-cream text-xs uppercase text-muted">
+          <thead className="border-b border-[#E9E0D5] bg-[#F5F1E9] text-xs uppercase text-[#171717]/65">
             <tr>
               <th className="px-4 py-3">University</th>
               <th className="px-4 py-3">City</th>
@@ -1049,16 +1049,16 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-ink/10">
+          <tbody className="divide-y divide-[#E9E0D5]">
             {universities.map((u) => (
-              <tr key={u.id} className="hover:bg-cream/60">
-                <td className="px-4 py-3 font-semibold text-ink">{u.name}</td>
-                <td className="px-4 py-3 text-muted">{u.city}</td>
-                <td className="px-4 py-3 text-muted">{u.university_type || "Public"}</td>
-                <td className="px-4 py-3 text-muted">{u.campus_count ?? 0}</td>
-                <td className="px-4 py-3 text-muted">{u.department_count ?? u.project_count}</td>
+              <tr key={u.id} className="hover:bg-[#F5F1E9]/60">
+                <td className="px-4 py-3 font-semibold text-[#171717]">{u.name}</td>
+                <td className="px-4 py-3 text-[#171717]/65">{u.city}</td>
+                <td className="px-4 py-3 text-[#171717]/65">{u.university_type || "Public"}</td>
+                <td className="px-4 py-3 text-[#171717]/65">{u.campus_count ?? 0}</td>
+                <td className="px-4 py-3 text-[#171717]/65">{u.department_count ?? u.project_count}</td>
                 <td className="px-4 py-3">
-                  <span className="rounded-full bg-cream px-2 py-0.5 text-xs font-semibold uppercase text-ink">
+                  <span className="rounded-full bg-[#F5F1E9] px-2 py-0.5 text-xs font-semibold uppercase text-[#171717]">
                     {u.status || "active"}
                   </span>
                 </td>
@@ -1070,7 +1070,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
                         setDetailTab("overview");
                         setSelectedUni(u);
                       }}
-                      className="text-maroon-700 hover:underline"
+                      className="text-[#741F35] hover:underline"
                     >
                       Manage
                     </button>
@@ -1087,7 +1087,7 @@ export default function UniversityManagementPanel({ universities, onRefresh, onE
             ))}
             {universities.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-xs text-muted">
+                <td colSpan={7} className="px-4 py-8 text-center text-xs text-[#171717]/65">
                   No universities added yet. Click &ldquo;+ Add University&rdquo; to create one.
                 </td>
               </tr>

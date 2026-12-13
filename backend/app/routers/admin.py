@@ -324,7 +324,7 @@ class AdminUniversityFullCreate(BaseModel):
     city: str = Field(default="Pakistan", min_length=2, max_length=100)
     province: Optional[str] = Field(default=None, max_length=100)
     country: str = Field(default="Pakistan", max_length=100)
-    university_type: Literal["Public", "Private"] = "Public"
+    university_type: Literal["Public", "Private", "Government", "Other"] = "Public"
     established_year: Optional[int] = Field(default=None, ge=1800, le=2100)
     status: Literal["active", "inactive"] = "active"
 
@@ -340,7 +340,7 @@ class AdminUniversityPatch(BaseModel):
     city: Optional[str] = Field(default=None, min_length=2, max_length=100)
     province: Optional[str] = Field(default=None, max_length=100)
     country: Optional[str] = Field(default=None, max_length=100)
-    university_type: Optional[Literal["Public", "Private"]] = None
+    university_type: Optional[Literal["Public", "Private", "Government", "Other"]] = None
     established_year: Optional[int] = Field(default=None, ge=1800, le=2100)
     status: Optional[Literal["active", "inactive"]] = None
 
