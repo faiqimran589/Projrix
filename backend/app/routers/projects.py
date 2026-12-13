@@ -3,7 +3,7 @@ import math
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import or_
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.dependencies import get_current_user, get_current_user_optional
@@ -210,7 +210,7 @@ def get_project_detail(
         project.view_count += 1
         db.commit()
         db.refresh(project)
-    except IntegrityError:
+    except (IntegrityError, SQLAlchemyError):
         pass
 
     is_bookmarked = False
