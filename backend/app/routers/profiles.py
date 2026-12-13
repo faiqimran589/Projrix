@@ -66,7 +66,7 @@ def list_students(
     university_id: Optional[int] = None,
     department_id: Optional[int] = None,
     semester: Optional[int] = Query(default=None, ge=1, le=8),
-    sort: str = Query(default="name", pattern="^(name|most_viewed)$"),
+    sort: str = Query(default="most_viewed", pattern="^(name|most_viewed)$"),
     limit: int = Query(default=60, ge=1, le=60),
     db: Session = Depends(get_db),
 ):

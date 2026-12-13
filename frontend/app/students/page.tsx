@@ -181,8 +181,12 @@ export default function StudentsCommunityPage() {
                       </h2>
                       <p className="font-body text-body-sm text-primary mt-0.5">
                         {st.university?.name || "University"} · {st.department?.name || "Dept."}
-                        {st.degree_program ? ` · ${st.degree_program}` : ""}
                       </p>
+                      {st.degree_program && (
+                        <p className="font-body text-body-sm text-on-surface-variant">
+                          {st.degree_program}
+                        </p>
+                      )}
                       {st.bio && (
                         <p className="font-body text-body-md text-on-surface-variant mt-3 line-clamp-2">
                           {st.bio}
