@@ -68,7 +68,7 @@ export default function UniversitiesPage() {
     });
   }, [universities, search, city]);
 
-  const featured = universities.slice(0, 3);
+  const featured = universities.slice(0, 7);
 
   return (
     <main className="flex-1 relative">

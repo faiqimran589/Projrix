@@ -32,6 +32,7 @@ UNIVERSITIES_DATA = [
     ("IBA", "Karachi", "iba.edu.pk", ["SMCS", "Data Science"]),
     ("Air University", "Islamabad", "au.edu.pk", ["CS Dept.", "Cyber Security", "Avionics"]),
     ("GIKI", "Topi", "giki.edu.pk", ["FCSE", "FEE", "FME"]),
+    ("PIEAS", "Islamabad", "pieas.edu.pk", ["DCIS", "DEE", "DME", "DNE"]),
     ("PUCIT", "Lahore", "pucit.edu.pk", ["CS Dept.", "IT Dept.", "SE Dept."]),
 ]
 
