@@ -29,7 +29,7 @@ export function Navbar() {
         { href: "/universities", label: "Universities", match: (p: string) => p.startsWith("/universities") },
         { href: "/students", label: "Students", match: (p: string) => p.startsWith("/students") },
         { href: "/about", label: "About Us", match: (p: string) => p.startsWith("/about") },
-        ...(user
+        ...(user && user.role !== "admin"
           ? [{ href: "/my-projects", label: "My Projects", match: (p: string) => p.startsWith("/my-projects") }]
           : []),
       ];
@@ -111,33 +111,37 @@ export function Navbar() {
                         {user.email}
                       </p>
                     </div>
-                    <DropdownMenu.Item asChild>
-                      <Link
-                        href="/my-projects"
-                        className="flex items-center gap-2.5 px-3 py-2 font-label text-label-md text-on-surface hover:bg-surface-container cursor-pointer outline-none"
-                      >
-                        <FolderKanban className="w-4 h-4 text-primary" />
-                        My Projects
-                      </Link>
-                    </DropdownMenu.Item>
-                    <DropdownMenu.Item asChild>
-                      <Link
-                        href="/saved"
-                        className="flex items-center gap-2.5 px-3 py-2 font-label text-label-md text-on-surface hover:bg-surface-container cursor-pointer outline-none"
-                      >
-                        <Bookmark className="w-4 h-4 text-primary" />
-                        Saved Projects
-                      </Link>
-                    </DropdownMenu.Item>
-                    <DropdownMenu.Item asChild>
-                      <Link
-                        href="/settings/profile"
-                        className="flex items-center gap-2.5 px-3 py-2 font-label text-label-md text-on-surface hover:bg-surface-container cursor-pointer outline-none"
-                      >
-                        <Settings className="w-4 h-4 text-primary" />
-                        Profile Settings
-                      </Link>
-                    </DropdownMenu.Item>
+                    {user.role !== "admin" && (
+                      <>
+                        <DropdownMenu.Item asChild>
+                          <Link
+                            href="/my-projects"
+                            className="flex items-center gap-2.5 px-3 py-2 font-label text-label-md text-on-surface hover:bg-surface-container cursor-pointer outline-none"
+                          >
+                            <FolderKanban className="w-4 h-4 text-primary" />
+                            My Projects
+                          </Link>
+                        </DropdownMenu.Item>
+                        <DropdownMenu.Item asChild>
+                          <Link
+                            href="/saved"
+                            className="flex items-center gap-2.5 px-3 py-2 font-label text-label-md text-on-surface hover:bg-surface-container cursor-pointer outline-none"
+                          >
+                            <Bookmark className="w-4 h-4 text-primary" />
+                            Saved Projects
+                          </Link>
+                        </DropdownMenu.Item>
+                        <DropdownMenu.Item asChild>
+                          <Link
+                            href="/settings/profile"
+                            className="flex items-center gap-2.5 px-3 py-2 font-label text-label-md text-on-surface hover:bg-surface-container cursor-pointer outline-none"
+                          >
+                            <Settings className="w-4 h-4 text-primary" />
+                            Profile Settings
+                          </Link>
+                        </DropdownMenu.Item>
+                      </>
+                    )}
                     {user.role === "admin" && (
                       <DropdownMenu.Item asChild>
                         <Link
@@ -213,12 +217,16 @@ export function Navbar() {
             })}
             {user ? (
               <>
-                <Link href="/saved" onClick={() => setMobileOpen(false)} className="font-label text-label-lg text-on-surface py-1 border-b border-divider-line">
-                  Saved Projects
-                </Link>
-                <Link href="/settings/profile" onClick={() => setMobileOpen(false)} className="font-label text-label-lg text-on-surface py-1 border-b border-divider-line">
-                  Profile Settings
-                </Link>
+                {user.role !== "admin" && (
+                  <>
+                    <Link href="/saved" onClick={() => setMobileOpen(false)} className="font-label text-label-lg text-on-surface py-1 border-b border-divider-line">
+                      Saved Projects
+                    </Link>
+                    <Link href="/settings/profile" onClick={() => setMobileOpen(false)} className="font-label text-label-lg text-on-surface py-1 border-b border-divider-line">
+                      Profile Settings
+                    </Link>
+                  </>
+                )}
                 {user.role === "admin" && (
                   <Link href="/portal-9x4k" onClick={() => setMobileOpen(false)} className="font-label text-label-lg text-primary py-1 border-b border-divider-line">
                     Admin Portal

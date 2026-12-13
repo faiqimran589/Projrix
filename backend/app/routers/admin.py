@@ -208,11 +208,38 @@ def list_admin_universities(
     proj_counts = dict(
         db.query(Project.university_id, func.count(Project.id)).group_by(Project.university_id).all()
     )
+    campus_counts = dict(
+        db.query(Campus.university_id, func.count(Campus.id)).group_by(Campus.university_id).all()
+    )
+    dept_counts = dict(
+        db.query(Department.university_id, func.count(Department.id)).group_by(Department.university_id).all()
+    )
+    stud_counts = dict(
+        db.query(User.university_id, func.count(User.id))
+        .filter(User.university_id.isnot(None))
+        .group_by(User.university_id)
+        .all()
+    )
     return [
         {
             "id": u.id,
             "name": u.name,
             "city": u.city,
+            "province": u.province,
+            "country": u.country,
+            "university_type": u.university_type,
+            "established_year": u.established_year,
+            "status": u.status,
+            "short_description": u.short_description,
+            "full_description": u.full_description,
+            "website": u.website,
+            "contact_email": u.contact_email,
+            "contact_number": u.contact_number,
+            "main_address": u.main_address,
+            "email_domain": u.email_domain,
+            "campus_count": campus_counts.get(u.id, 0),
+            "department_count": dept_counts.get(u.id, 0),
+            "student_count": stud_counts.get(u.id, 0),
             "project_count": proj_counts.get(u.id, 0),
         }
         for u in unis
