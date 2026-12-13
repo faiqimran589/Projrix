@@ -1,4 +1,4 @@
-from app.models.university import University, Department
+from app.models.university import Campus, DegreeProgram, Department, Faculty, University
 from app.models.user import User
 from app.models.project import (
     Project,
@@ -12,7 +12,10 @@ from app.models.engagement import Bookmark, Report
 
 __all__ = [
     "University",
+    "Campus",
+    "Faculty",
     "Department",
+    "DegreeProgram",
     "User",
     "Project",
     "Technology",

@@ -302,3 +302,327 @@ def update_report(
     report.status = payload.status
     db.commit()
     return {"id": report.id, "status": report.status, "project_removed": False}
+
+
+# --- Extended University, Campus, Faculty, Department, Degree Program & Admin Account Management ---
+
+from app.models import Campus, DegreeProgram, Faculty
+from app.core.security import hash_password, verify_password
+
+
+class AdminUniversityFullCreate(BaseModel):
+    name: str = Field(..., min_length=2, max_length=200)
+    short_description: Optional[str] = Field(default=None, max_length=300)
+    full_description: Optional[str] = None
+    website: Optional[str] = Field(default=None, max_length=300)
+    contact_email: Optional[str] = Field(default=None, max_length=160)
+    contact_number: Optional[str] = Field(default=None, max_length=40)
+    main_address: Optional[str] = Field(default=None, max_length=300)
+    city: str = Field(default="Pakistan", min_length=2, max_length=100)
+    province: Optional[str] = Field(default=None, max_length=100)
+    country: str = Field(default="Pakistan", max_length=100)
+    university_type: Literal["Public", "Private"] = "Public"
+    established_year: Optional[int] = Field(default=None, ge=1800, le=2100)
+    status: Literal["active", "inactive"] = "active"
+
+
+class AdminUniversityPatch(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=200)
+    short_description: Optional[str] = Field(default=None, max_length=300)
+    full_description: Optional[str] = None
+    website: Optional[str] = Field(default=None, max_length=300)
+    contact_email: Optional[str] = Field(default=None, max_length=160)
+    contact_number: Optional[str] = Field(default=None, max_length=40)
+    main_address: Optional[str] = Field(default=None, max_length=300)
+    city: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    province: Optional[str] = Field(default=None, max_length=100)
+    country: Optional[str] = Field(default=None, max_length=100)
+    university_type: Optional[Literal["Public", "Private"]] = None
+    established_year: Optional[int] = Field(default=None, ge=1800, le=2100)
+    status: Optional[Literal["active", "inactive"]] = None
+
+
+@router.post("/universities/full", status_code=status.HTTP_201_CREATED)
+def create_full_university(
+    payload: AdminUniversityFullCreate,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    existing = db.query(University).filter(University.name.ilike(payload.name.strip())).first()
+    if existing:
+        raise HTTPException(status_code=409, detail="University already exists")
+    uni = University(**payload.model_dump())
+    uni.name = uni.name.strip()
+    db.add(uni)
+    db.commit()
+    db.refresh(uni)
+    return {"id": uni.id, "name": uni.name, "city": uni.city, "status": uni.status}
+
+
+@router.patch("/universities/{university_id}")
+def update_university(
+    university_id: int,
+    payload: AdminUniversityPatch,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    uni = db.get(University, university_id)
+    if not uni:
+        raise HTTPException(status_code=404, detail="University not found")
+    for k, v in payload.model_dump(exclude_unset=True).items():
+        setattr(uni, k, v.strip() if isinstance(v, str) else v)
+    db.commit()
+    return {"id": uni.id, "name": uni.name, "status": uni.status}
+
+
+class AdminCampusCreate(BaseModel):
+    university_id: int
+    name: str = Field(..., min_length=2, max_length=200)
+    short_description: Optional[str] = Field(default=None, max_length=300)
+    detailed_description: Optional[str] = None
+    address: Optional[str] = Field(default=None, max_length=300)
+    city: str = Field(..., min_length=2, max_length=100)
+    province: Optional[str] = Field(default=None, max_length=100)
+    contact_number: Optional[str] = Field(default=None, max_length=40)
+    contact_email: Optional[str] = Field(default=None, max_length=160)
+    status: Literal["active", "inactive"] = "active"
+
+
+@router.get("/campuses")
+def list_admin_campuses(
+    university_id: Optional[int] = None,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    q = db.query(Campus)
+    if university_id:
+        q = q.filter(Campus.university_id == university_id)
+    return [
+        {
+            "id": c.id,
+            "university_id": c.university_id,
+            "name": c.name,
+            "short_description": c.short_description,
+            "detailed_description": c.detailed_description,
+            "address": c.address,
+            "city": c.city,
+            "province": c.province,
+            "contact_number": c.contact_number,
+            "contact_email": c.contact_email,
+            "status": c.status,
+        }
+        for c in q.order_by(Campus.name.asc()).all()
+    ]
+
+
+@router.post("/campuses", status_code=status.HTTP_201_CREATED)
+def create_admin_campus(
+    payload: AdminCampusCreate,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    if not db.get(University, payload.university_id):
+        raise HTTPException(status_code=404, detail="Parent university not found")
+    campus = Campus(**payload.model_dump())
+    db.add(campus)
+    db.commit()
+    db.refresh(campus)
+    return {"id": campus.id, "name": campus.name, "university_id": campus.university_id, "status": campus.status}
+
+
+@router.delete("/campuses/{campus_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_admin_campus(
+    campus_id: int,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    campus = db.get(Campus, campus_id)
+    if not campus:
+        raise HTTPException(status_code=404, detail="Campus not found")
+    db.delete(campus)
+    db.commit()
+
+
+class AdminFacultyCreate(BaseModel):
+    university_id: int
+    campus_id: Optional[int] = None
+    name: str = Field(..., min_length=2, max_length=200)
+    description: Optional[str] = None
+
+
+@router.get("/faculties")
+def list_admin_faculties(
+    university_id: Optional[int] = None,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    q = db.query(Faculty)
+    if university_id:
+        q = q.filter(Faculty.university_id == university_id)
+    return [
+        {"id": f.id, "university_id": f.university_id, "campus_id": f.campus_id, "name": f.name, "description": f.description}
+        for f in q.order_by(Faculty.name.asc()).all()
+    ]
+
+
+@router.post("/faculties", status_code=status.HTTP_201_CREATED)
+def create_admin_faculty(
+    payload: AdminFacultyCreate,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    faculty = Faculty(**payload.model_dump())
+    db.add(faculty)
+    db.commit()
+    db.refresh(faculty)
+    return {"id": faculty.id, "name": faculty.name}
+
+
+@router.delete("/faculties/{faculty_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_admin_faculty(
+    faculty_id: int,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    faculty = db.get(Faculty, faculty_id)
+    if not faculty:
+        raise HTTPException(status_code=404, detail="Faculty not found")
+    db.delete(faculty)
+    db.commit()
+
+
+class AdminDepartmentCreate(BaseModel):
+    university_id: int
+    campus_id: Optional[int] = None
+    faculty_id: Optional[int] = None
+    name: str = Field(..., min_length=2, max_length=200)
+    discipline: Optional[str] = Field(default=None, max_length=160)
+
+
+@router.get("/departments")
+def list_admin_departments(
+    university_id: Optional[int] = None,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    q = db.query(Department)
+    if university_id:
+        q = q.filter(Department.university_id == university_id)
+    return [
+        {
+            "id": d.id,
+            "university_id": d.university_id,
+            "campus_id": d.campus_id,
+            "faculty_id": d.faculty_id,
+            "name": d.name,
+            "discipline": d.discipline,
+        }
+        for d in q.order_by(Department.name.asc()).all()
+    ]
+
+
+@router.post("/departments", status_code=status.HTTP_201_CREATED)
+def create_admin_department(
+    payload: AdminDepartmentCreate,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    dept = Department(**payload.model_dump())
+    db.add(dept)
+    db.commit()
+    db.refresh(dept)
+    return {"id": dept.id, "name": dept.name}
+
+
+@router.delete("/departments/{department_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_admin_department(
+    department_id: int,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    dept = db.get(Department, department_id)
+    if not dept:
+        raise HTTPException(status_code=404, detail="Department not found")
+    db.delete(dept)
+    db.commit()
+
+
+class AdminDegreeProgramCreate(BaseModel):
+    university_id: int
+    campus_id: Optional[int] = None
+    department_id: int
+    name: str = Field(..., min_length=2, max_length=200)
+    level: str = Field(default="BS", max_length=40)
+
+
+@router.get("/degree-programs")
+def list_admin_degree_programs(
+    university_id: Optional[int] = None,
+    department_id: Optional[int] = None,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    q = db.query(DegreeProgram)
+    if university_id:
+        q = q.filter(DegreeProgram.university_id == university_id)
+    if department_id:
+        q = q.filter(DegreeProgram.department_id == department_id)
+    return [
+        {
+            "id": p.id,
+            "university_id": p.university_id,
+            "campus_id": p.campus_id,
+            "department_id": p.department_id,
+            "name": p.name,
+            "level": p.level,
+        }
+        for p in q.order_by(DegreeProgram.name.asc()).all()
+    ]
+
+
+@router.post("/degree-programs", status_code=status.HTTP_201_CREATED)
+def create_admin_degree_program(
+    payload: AdminDegreeProgramCreate,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    prog = DegreeProgram(**payload.model_dump())
+    db.add(prog)
+    db.commit()
+    db.refresh(prog)
+    return {"id": prog.id, "name": prog.name, "level": prog.level}
+
+
+@router.delete("/degree-programs/{program_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_admin_degree_program(
+    program_id: int,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    prog = db.get(DegreeProgram, program_id)
+    if not prog:
+        raise HTTPException(status_code=404, detail="Degree program not found")
+    db.delete(prog)
+    db.commit()
+
+
+class AdminCredentialsUpdate(BaseModel):
+    current_password: str
+    new_email: Optional[str] = None
+    new_password: Optional[str] = Field(default=None, min_length=8)
+
+
+@router.patch("/account/credentials")
+def update_admin_credentials(
+    payload: AdminCredentialsUpdate,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    if not admin_user.password_hash or not verify_password(payload.current_password, admin_user.password_hash):
+        raise HTTPException(status_code=401, detail="Current password is incorrect")
+    if payload.new_email:
+        admin_user.email = payload.new_email.strip().lower()
+    if payload.new_password:
+        admin_user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    return {"message": "Admin credentials updated", "email": admin_user.email}

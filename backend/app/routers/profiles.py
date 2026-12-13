@@ -105,10 +105,19 @@ def get_student_profile(student_id: int, db: Session = Depends(get_db)):
     student.profile_view_count = (student.profile_view_count or 0) + 1
     db.commit()
 
+    from app.models import ProjectContributor
+    from sqlalchemy import or_
+
+    contributed_ids = db.query(ProjectContributor.project_id).filter(
+        ProjectContributor.user_id == student.id
+    )
     projects = (
         db.query(Project)
         .options(joinedload(Project.university), joinedload(Project.department))
-        .filter(Project.owner_id == student.id)
+        .filter(
+            Project.approval_status == "approved",
+            or_(Project.owner_id == student.id, Project.id.in_(contributed_ids)),
+        )
         .order_by(Project.created_at.desc())
         .all()
     )

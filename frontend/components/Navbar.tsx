@@ -21,18 +21,18 @@ export function Navbar() {
     router.push("/");
   };
 
-  const navItems = [
-    { href: "/discover", label: "Explore", match: (p: string) => p.startsWith("/discover") || p.startsWith("/explore") || p.startsWith("/projects") },
-    { href: "/universities", label: "Universities", match: (p: string) => p.startsWith("/universities") },
-    { href: "/students", label: "Students", match: (p: string) => p.startsWith("/students") },
-    { href: "/about", label: "About Us", match: (p: string) => p.startsWith("/about") },
-    ...(user && user.role !== "admin"
-      ? [{ href: "/my-projects", label: "My Projects", match: (p: string) => p.startsWith("/my-projects") }]
-      : []),
-    ...(user?.role === "admin"
-      ? [{ href: "/portal-9x4k", label: "Admin Portal", match: (p: string) => p.startsWith("/portal-9x4k") }]
-      : []),
-  ];
+  const isAdmin = user?.role === "admin";
+  const navItems = isAdmin
+    ? [{ href: "/portal-9x4k", label: "Admin Control Center", match: (p: string) => p.startsWith("/portal-9x4k") }]
+    : [
+        { href: "/discover", label: "Explore", match: (p: string) => p.startsWith("/discover") || p.startsWith("/explore") || p.startsWith("/projects") },
+        { href: "/universities", label: "Universities", match: (p: string) => p.startsWith("/universities") },
+        { href: "/students", label: "Students", match: (p: string) => p.startsWith("/students") },
+        { href: "/about", label: "About Us", match: (p: string) => p.startsWith("/about") },
+        ...(user
+          ? [{ href: "/my-projects", label: "My Projects", match: (p: string) => p.startsWith("/my-projects") }]
+          : []),
+      ];
 
   return (
     <header className="w-full bg-surface border-b border-on-surface sticky top-0 z-40">

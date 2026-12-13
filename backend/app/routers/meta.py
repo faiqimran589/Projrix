@@ -85,3 +85,52 @@ def get_technologies(db: Session = Depends(get_db)):
 @router.get("/categories", response_model=List[str])
 def get_categories():
     return CATEGORIES
+
+
+from app.models import Campus, DegreeProgram, Faculty
+
+
+@router.get("/campuses")
+def get_public_campuses(university_id: Optional[int] = None, db: Session = Depends(get_db)):
+    q = db.query(Campus).filter(Campus.status == "active")
+    if university_id:
+        q = q.filter(Campus.university_id == university_id)
+    return [
+        {"id": c.id, "university_id": c.university_id, "name": c.name, "city": c.city}
+        for c in q.order_by(Campus.name.asc()).all()
+    ]
+
+
+@router.get("/faculties")
+def get_public_faculties(university_id: Optional[int] = None, db: Session = Depends(get_db)):
+    q = db.query(Faculty)
+    if university_id:
+        q = q.filter(Faculty.university_id == university_id)
+    return [
+        {"id": f.id, "university_id": f.university_id, "campus_id": f.campus_id, "name": f.name}
+        for f in q.order_by(Faculty.name.asc()).all()
+    ]
+
+
+@router.get("/degree-programs")
+def get_public_degree_programs(
+    university_id: Optional[int] = None,
+    department_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+):
+    q = db.query(DegreeProgram)
+    if university_id:
+        q = q.filter(DegreeProgram.university_id == university_id)
+    if department_id:
+        q = q.filter(DegreeProgram.department_id == department_id)
+    return [
+        {
+            "id": p.id,
+            "university_id": p.university_id,
+            "campus_id": p.campus_id,
+            "department_id": p.department_id,
+            "name": p.name,
+            "level": p.level,
+        }
+        for p in q.order_by(DegreeProgram.name.asc()).all()
+    ]
