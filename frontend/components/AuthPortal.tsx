@@ -476,46 +476,6 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
                             </option>
                           ))}
                         </select>
-                        {(() => {
-                          const uniName = registerForm.watch("university_name")?.trim().toLowerCase() || "";
-                          const matchedUni = universities.find((u) => u.name.trim().toLowerCase() === uniName);
-                          if (!matchedUni) return null;
-                          if (loadingDepts) {
-                            return (
-                              <span className="font-label text-[10px] text-on-surface-variant mt-1">
-                                Loading departments...
-                              </span>
-                            );
-                          }
-                          if (departments.length === 0) {
-                            return (
-                              <span className="font-label text-[10px] text-on-surface-variant mt-1">
-                                No departments available yet.
-                              </span>
-                            );
-                          }
-                          return (
-                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                              <span className="font-label text-[10px] uppercase text-on-surface-variant">
-                                Suggestions:
-                              </span>
-                              {departments.map((dept) => (
-                                <button
-                                  key={dept.id}
-                                  type="button"
-                                  onClick={() =>
-                                    registerForm.setValue("department_name", dept.name, {
-                                      shouldValidate: true,
-                                    })
-                                  }
-                                  className="rounded-full border border-divider-line bg-surface-container px-2.5 py-0.5 font-label text-label-sm text-on-surface hover:border-primary hover:text-primary transition-colors"
-                                >
-                                  {dept.name}
-                                </button>
-                              ))}
-                            </div>
-                          );
-                        })()}
                         {registerForm.formState.errors.department_name && (
                           <span className="text-body-sm text-error">
                             {registerForm.formState.errors.department_name.message}
