@@ -40,6 +40,8 @@ class User(Base):
     portfolio_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
 
     is_university_email_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_blocked: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
+    profile_view_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     role: Mapped[str] = mapped_column(String(20), nullable=False, default="student", index=True)
     profile_completed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)

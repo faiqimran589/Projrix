@@ -107,6 +107,11 @@ def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
         )
+    if user.is_blocked:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account has been blocked by an administrator.",
+        )
     _set_auth_cookie(response, user)
     return _load_user_full(db, user.id)
 
@@ -181,6 +186,12 @@ def google_login(
             db.add(user)
             db.commit()
             db.refresh(user)
+
+    if user.is_blocked:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account has been blocked by an administrator.",
+        )
 
     _set_auth_cookie(response, user)
     return _load_user_full(db, user.id)

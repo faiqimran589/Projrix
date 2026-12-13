@@ -23,10 +23,10 @@ export function Footer() {
         <circle cx="1050" cy="190" r="110" fill="none" stroke="#BDB5AA" strokeWidth="0.75" opacity="0.25" />
       </svg>
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-gutter-lg md:px-page-margin py-12">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-gutter-lg md:px-page-margin py-8 md:py-12">
         {/* Multi-Column Editorial Footer Links */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-pure-white/20">
-          <div className="md:col-span-5 flex flex-col gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-6 md:gap-8 pb-8 md:pb-10 border-b border-pure-white/20">
+          <div className="col-span-2 md:col-span-5 flex flex-col gap-3">
             <span className="font-brand text-brand-wordmark tracking-tight text-pure-white">
               {APP_NAME}
             </span>
@@ -58,12 +58,12 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <span className="font-body text-body-sm text-pure-white/75">
-            © 2026 {APP_NAME} Pakistan National Student Project Archive.
+            © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
           </span>
           <span className="font-body text-body-sm text-pure-white/75">
-            All rights reserved.
+            Pakistan National Student Project Archive
           </span>
         </div>
       </div>

@@ -33,7 +33,10 @@ def get_current_user_optional(
         user_id = int(payload["sub"])
     except (TypeError, ValueError):
         return None
-    return db.get(User, user_id)
+    user = db.get(User, user_id)
+    if user and user.is_blocked:
+        return None
+    return user
 
 
 def get_current_user(
@@ -43,6 +46,11 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required",
+        )
+    if user.is_blocked:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account has been blocked by an administrator.",
         )
     return user
 

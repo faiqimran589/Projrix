@@ -18,12 +18,14 @@ class AdminProjectPatch(BaseModel):
     status: Optional[Literal["idea", "in_progress", "completed"]] = None
     approval_status: Optional[Literal["pending", "approved", "rejected"]] = None
     category: Optional[str] = Field(default=None, max_length=80)
+    is_featured: Optional[bool] = None
 
 
 class AdminStudentPatch(BaseModel):
     full_name: Optional[str] = Field(default=None, min_length=2, max_length=160)
     role: Optional[Literal["student", "admin"]] = None
     phone_number: Optional[str] = Field(default=None, max_length=30)
+    is_blocked: Optional[bool] = None
 
 
 class AdminUniversityCreate(BaseModel):
@@ -59,7 +61,7 @@ def list_admin_students(
     query = db.query(User).options(
         joinedload(User.university),
         joinedload(User.department),
-    )
+    ).filter(User.role == "student")
     if q:
         term = f"%{q.strip()}%"
         query = query.filter(User.full_name.ilike(term) | User.email.ilike(term))
@@ -76,6 +78,7 @@ def list_admin_students(
             "email": u.email,
             "phone_number": u.phone_number,
             "role": u.role,
+            "is_blocked": u.is_blocked,
             "university_name": u.university.name if u.university else None,
             "department_name": u.department.name if u.department else None,
             "degree_program": u.degree_program,
@@ -97,10 +100,12 @@ def update_admin_student(
     user = db.get(User, student_id)
     if not user:
         raise HTTPException(status_code=404, detail="Student not found")
+    if student_id == admin_user.id and payload.is_blocked:
+        raise HTTPException(status_code=400, detail="Cannot block your own admin account")
     for k, v in payload.model_dump(exclude_unset=True).items():
         setattr(user, k, v.strip() if isinstance(v, str) else v)
     db.commit()
-    return {"id": user.id, "full_name": user.full_name, "role": user.role}
+    return {"id": user.id, "full_name": user.full_name, "role": user.role, "is_blocked": user.is_blocked}
 
 
 @router.delete("/students/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -143,6 +148,7 @@ def list_admin_projects(
             "title": p.title,
             "status": p.status,
             "approval_status": p.approval_status,
+            "is_featured": p.is_featured,
             "category": p.category,
             "semester": p.semester,
             "view_count": p.view_count,

@@ -28,6 +28,7 @@ interface AdminStudent {
   email: string;
   phone_number?: string | null;
   role: string;
+  is_blocked: boolean;
   university_name?: string | null;
   department_name?: string | null;
   degree_program?: string | null;
@@ -41,6 +42,7 @@ interface AdminProject {
   title: string;
   status: string;
   approval_status: string;
+  is_featured: boolean;
   category: string;
   semester: number;
   view_count: number;
@@ -107,12 +109,24 @@ export default function AdminPortalPage() {
     loadAll();
   }, [loadAll]);
 
-  const updateProject = async (id: number, patch: Record<string, string>) => {
+  const updateProject = async (id: number, patch: Record<string, string | boolean>) => {
     await apiFetch(`/admin/projects/${id}`, {
       method: "PATCH",
       body: JSON.stringify(patch),
     });
     setActionMsg("Project updated.");
+    loadAll();
+  };
+
+  const toggleBlockStudent = async (student: AdminStudent) => {
+    const nextBlocked = !student.is_blocked;
+    const actionLabel = nextBlocked ? "Block" : "Unblock";
+    if (!window.confirm(`${actionLabel} student account "${student.full_name}"?`)) return;
+    await apiFetch(`/admin/students/${student.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ is_blocked: nextBlocked }),
+    });
+    setActionMsg(nextBlocked ? "Student blocked." : "Student unblocked.");
     loadAll();
   };
 
@@ -334,7 +348,7 @@ export default function AdminPortalPage() {
                 className="max-w-md rounded border border-divider-line bg-pure-white px-3.5 py-2 font-body text-body-md"
               />
               <div className="overflow-x-auto border border-divider-line bg-pure-white">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full min-w-[640px] text-left border-collapse">
                   <thead>
                     <tr className="border-b border-on-surface bg-surface-container font-label text-label-sm uppercase">
                       <th className="p-3.5">Project</th>
@@ -391,7 +405,18 @@ export default function AdminPortalPage() {
                           </select>
                         </td>
                         <td className="p-3.5 text-right">
-                          <div className="inline-flex gap-2">
+                          <div className="inline-flex flex-wrap justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => updateProject(p.id, { is_featured: !p.is_featured })}
+                              className={`rounded-full px-3 py-1 font-label text-label-sm border transition-colors ${
+                                p.is_featured
+                                  ? "bg-primary text-on-primary border-primary"
+                                  : "border-divider-line text-on-surface hover:bg-surface-container"
+                              }`}
+                            >
+                              {p.is_featured ? "★ Featured" : "Feature"}
+                            </button>
                             <Link
                               href={`/projects/${p.id}/edit`}
                               className="rounded-full border border-on-surface px-3 py-1 font-label text-label-sm hover:bg-surface-container"
@@ -426,7 +451,7 @@ export default function AdminPortalPage() {
                 className="max-w-md rounded border border-divider-line bg-pure-white px-3.5 py-2 font-body text-body-md"
               />
               <div className="overflow-x-auto border border-divider-line bg-pure-white">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full min-w-[640px] text-left border-collapse">
                   <thead>
                     <tr className="border-b border-on-surface bg-surface-container font-label text-label-sm uppercase">
                       <th className="p-3.5">Student</th>
@@ -466,13 +491,26 @@ export default function AdminPortalPage() {
                         <td className="p-3.5 tabular-nums">{s.project_count}</td>
                         <td className="p-3.5 text-right">
                           {s.id !== user.id && (
-                            <button
-                              type="button"
-                              onClick={() => deleteStudent(s.id, s.full_name)}
-                              className="rounded-full bg-error px-3 py-1 text-on-error font-label text-label-sm"
-                            >
-                              Remove
-                            </button>
+                            <div className="inline-flex flex-wrap justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => toggleBlockStudent(s)}
+                                className={`rounded-full px-3 py-1 font-label text-label-sm border ${
+                                  s.is_blocked
+                                    ? "border-primary text-primary hover:bg-surface-container"
+                                    : "border-on-surface text-on-surface hover:bg-surface-container"
+                                }`}
+                              >
+                                {s.is_blocked ? "Unblock" : "Block"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => deleteStudent(s.id, s.full_name)}
+                                className="rounded-full bg-error px-3 py-1 text-on-error font-label text-label-sm"
+                              >
+                                Remove
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -517,7 +555,7 @@ export default function AdminPortalPage() {
               </form>
 
               <div className="overflow-x-auto border border-divider-line bg-pure-white">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full min-w-[640px] text-left border-collapse">
                   <thead>
                     <tr className="border-b border-on-surface bg-surface-container font-label text-label-sm uppercase">
                       <th className="p-3.5">University</th>
@@ -559,7 +597,7 @@ export default function AdminPortalPage() {
                 />
               ) : (
                 <div className="overflow-x-auto border border-divider-line bg-pure-white">
-                  <table className="w-full text-left border-collapse">
+                  <table className="w-full min-w-[640px] text-left border-collapse">
                     <thead>
                       <tr className="border-b border-on-surface bg-surface-container font-label text-label-sm uppercase">
                         <th className="p-3.5">Project</th>

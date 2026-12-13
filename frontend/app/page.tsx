@@ -15,6 +15,9 @@ export default function HomePage() {
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [projects, setProjects] = useState<ProjectListItem[]>([]);
+  const [featuredProjects, setFeaturedProjects] = useState<ProjectListItem[]>([]);
+  const [spotlightProject, setSpotlightProject] = useState<ProjectListItem | null>(null);
+  const [topStudents, setTopStudents] = useState<Array<{ id: number; full_name: string; university?: { name: string } | null; profile_view_count?: number }>>([]);
   const [universities, setUniversities] = useState<University[]>([]);
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [featuredIdx, setFeaturedIdx] = useState(0);
@@ -24,13 +27,19 @@ export default function HomePage() {
     let active = true;
     async function load() {
       try {
-        const [projRes, uniRes, statRes] = await Promise.all([
+        const [projRes, featRes, spotRes, stuRes, uniRes, statRes] = await Promise.all([
           apiFetch<PaginatedProjects>("/projects?page=1&page_size=12&sort=latest"),
+          apiFetch<PaginatedProjects>("/projects?featured=true&page=1&page_size=5&sort=latest"),
+          apiFetch<PaginatedProjects>("/projects?page=1&page_size=1&sort=most_viewed"),
+          apiFetch<Array<{ id: number; full_name: string; university?: { name: string } | null; profile_view_count?: number }>>("/students?sort=most_viewed&limit=3"),
           apiFetch<University[]>("/meta/universities"),
           apiFetch<PlatformStats>("/stats"),
         ]);
         if (!active) return;
         setProjects(projRes.items);
+        setFeaturedProjects(featRes.items);
+        setSpotlightProject(spotRes.items[0] || null);
+        setTopStudents(stuRes);
         setUniversities(uniRes);
         setStats(statRes);
       } catch {
@@ -45,12 +54,21 @@ export default function HomePage() {
     };
   }, []);
 
-  const featuredList = projects.slice(0, 5);
+  const featuredList = featuredProjects.slice(0, 5);
   const featured = featuredList[featuredIdx] || null;
+
+  useEffect(() => {
+    if (featuredList.length <= 1) return;
+    const timer = setInterval(() => {
+      setFeaturedIdx((prev) => (prev + 1) % featuredList.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [featuredList.length]);
+
   const latestThree = projects.slice(0, 3);
   const curatedLead = projects[3] || projects[0];
   const curatedRight = projects.slice(4, 6);
-  const spotlight = projects.slice().sort((a, b) => b.view_count - a.view_count)[0] || projects[0];
+  const spotlight = spotlightProject || projects.slice().sort((a, b) => b.view_count - a.view_count)[0] || projects[0];
   const topCampuses = universities.slice(0, 3);
   const peerCohort = projects.filter((p) => p.semester >= 6).slice(0, 3);
   const openLab = projects.filter((p) => p.status !== "completed").slice(0, 3);
@@ -142,8 +160,12 @@ export default function HomePage() {
           </div>
 
           {/* Right: Featured Project Panel + 01 /05 Counter */}
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
-            <div className="sm:col-span-9 sm:border-l sm:border-on-surface-variant/60 sm:pl-6 flex flex-col gap-4 py-2 min-h-[240px]">
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start relative">
+            <div
+              className="pointer-events-none absolute -inset-4 rounded-3xl bg-primary-tint/25 blur-3xl -z-10"
+              aria-hidden="true"
+            />
+            <div className="sm:col-span-9 sm:border-l sm:border-on-surface-variant/60 sm:pl-6 flex flex-col gap-4 py-3 px-4 rounded-xl bg-surface/80 shadow-[0_20px_60px_-12px_rgba(157,62,83,0.38)] min-h-[240px]">
               <div className="flex flex-col gap-2">
                 <span className="font-label text-label-sm uppercase text-on-surface">
                   FEATURED PROJECT
@@ -514,37 +536,54 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* AT YOUR LEVEL */}
+            {/* MOST VIEWED STUDENT PROFILES */}
             <div className="p-7 flex flex-col justify-between gap-5">
               <div className="flex flex-col gap-3">
                 <span className="font-label text-label-sm uppercase text-primary">
-                  AT YOUR LEVEL
+                  MOST VIEWED PROFILES
                 </span>
                 <h3 className="font-headline text-headline-sm text-on-surface">
-                  Senior Cohorts
+                  Top Student Builders
                 </h3>
                 <div className="flex flex-col divide-y divide-divider-line">
-                  {peerCohort.map((p) => (
-                    <Link
-                      key={p.id}
-                      href={`/projects/${p.id}`}
-                      className="py-2.5 flex flex-col gap-0.5 group"
-                    >
-                      <span className="font-label text-label-sm uppercase text-on-surface-variant">
-                        {p.university.name} · Sem {p.semester}
-                      </span>
-                      <p className="font-title text-label-lg text-on-surface group-hover:text-primary">
-                        {p.title}
-                      </p>
-                    </Link>
-                  ))}
+                  {topStudents.length > 0 ? (
+                    topStudents.map((st, idx) => (
+                      <Link
+                        key={st.id}
+                        href={`/students/${st.id}`}
+                        className="py-2.5 flex flex-col gap-0.5 group"
+                      >
+                        <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                          #{idx + 1} · {st.university?.name || "University"} · {st.profile_view_count ?? 0} views
+                        </span>
+                        <p className="font-title text-label-lg text-on-surface group-hover:text-primary">
+                          {st.full_name}
+                        </p>
+                      </Link>
+                    ))
+                  ) : (
+                    peerCohort.map((p) => (
+                      <Link
+                        key={p.id}
+                        href={`/projects/${p.id}`}
+                        className="py-2.5 flex flex-col gap-0.5 group"
+                      >
+                        <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                          {p.university.name} · Sem {p.semester}
+                        </span>
+                        <p className="font-title text-label-lg text-on-surface group-hover:text-primary">
+                          {p.title}
+                        </p>
+                      </Link>
+                    ))
+                  )}
                 </div>
               </div>
               <Link
-                href="/universities"
+                href="/students"
                 className="font-label text-label-md text-on-surface underline underline-offset-4 hover:text-primary"
               >
-                Explore Universities →
+                Explore Students →
               </Link>
             </div>
 

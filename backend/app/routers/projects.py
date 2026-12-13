@@ -91,11 +91,14 @@ def list_projects(
     sort: str = Query(default="latest", pattern="^(latest|oldest|most_viewed)$"),
     exclude_university_id: Optional[int] = None,
     owner_id: Optional[int] = None,
+    featured: Optional[bool] = None,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=12, ge=1, le=48),
     db: Session = Depends(get_db),
 ):
     query = _base_project_query(db).filter(Project.approval_status == "approved")
+    if featured is True:
+        query = query.filter(Project.is_featured.is_(True))
 
     if q:
         term = f"%{q.strip()}%"

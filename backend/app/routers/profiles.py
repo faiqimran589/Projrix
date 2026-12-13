@@ -66,6 +66,8 @@ def list_students(
     university_id: Optional[int] = None,
     department_id: Optional[int] = None,
     semester: Optional[int] = Query(default=None, ge=1, le=8),
+    sort: str = Query(default="name", pattern="^(name|most_viewed)$"),
+    limit: int = Query(default=60, ge=1, le=60),
     db: Session = Depends(get_db),
 ):
     query = (
@@ -82,7 +84,11 @@ def list_students(
         query = query.filter(User.department_id == department_id)
     if semester:
         query = query.filter(User.semester == semester)
-    return query.order_by(User.full_name.asc()).limit(60).all()
+    if sort == "most_viewed":
+        query = query.order_by(User.profile_view_count.desc(), User.full_name.asc())
+    else:
+        query = query.order_by(User.full_name.asc())
+    return query.limit(limit).all()
 
 
 @router.get("/students/{student_id}", response_model=PublicStudentDetail)
@@ -95,6 +101,9 @@ def get_student_profile(student_id: int, db: Session = Depends(get_db)):
     )
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
+
+    student.profile_view_count = (student.profile_view_count or 0) + 1
+    db.commit()
 
     projects = (
         db.query(Project)

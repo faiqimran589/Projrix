@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from typing import List, Optional
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -50,6 +50,7 @@ class Project(Base):
 
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="in_progress", index=True)
     approval_status: Mapped[str] = mapped_column(String(20), nullable=False, default="approved", index=True)
+    is_featured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, index=True)
     category: Mapped[str] = mapped_column(String(80), nullable=False, default="Other", index=True)
 
     university_id: Mapped[int] = mapped_column(

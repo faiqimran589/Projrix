@@ -425,6 +425,27 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
                           placeholder="e.g. Computer Science"
                           className="rounded border border-divider-line bg-surface px-2.5 py-1.5 font-body text-body-sm"
                         />
+                        {registerForm.watch("university_name")?.trim().toUpperCase().includes("NUTECH") && (
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span className="font-label text-[10px] uppercase text-on-surface-variant">
+                              Suggestions:
+                            </span>
+                            {["SEECS", "NUSIT"].map((dept) => (
+                              <button
+                                key={dept}
+                                type="button"
+                                onClick={() =>
+                                  registerForm.setValue("department_name", dept, {
+                                    shouldValidate: true,
+                                  })
+                                }
+                                className="rounded-full border border-divider-line bg-surface-container px-2.5 py-0.5 font-label text-label-sm text-on-surface hover:border-primary hover:text-primary transition-colors"
+                              >
+                                {dept}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                         {registerForm.formState.errors.department_name && (
                           <span className="text-body-sm text-error">
                             {registerForm.formState.errors.department_name.message}
