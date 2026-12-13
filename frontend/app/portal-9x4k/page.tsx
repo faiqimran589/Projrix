@@ -488,6 +488,26 @@ export default function AdminPortalPage() {
                             {s.department_name || "—"} · {s.degree_program || "—"}
                             {s.semester ? ` · Sem ${s.semester}` : ""}
                           </p>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const dept = prompt("Department name:", s.department_name || "");
+                              if (dept === null) return;
+                              const deg = prompt("Degree program:", s.degree_program || "");
+                              if (deg === null) return;
+                              await apiFetch(`/admin/students/${s.id}`, {
+                                method: "PATCH",
+                                body: JSON.stringify({
+                                  department_name: dept.trim(),
+                                  degree_program: deg.trim(),
+                                }),
+                              });
+                              await loadAll();
+                            }}
+                            className="mt-1 text-[11px] font-semibold text-primary hover:underline"
+                          >
+                            Edit Dept &amp; Degree
+                          </button>
                         </td>
                         <td className="p-3.5 tabular-nums">{s.project_count}</td>
                         <td className="p-3.5 text-right">

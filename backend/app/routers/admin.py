@@ -26,6 +26,8 @@ class AdminStudentPatch(BaseModel):
     role: Optional[Literal["student", "admin"]] = None
     phone_number: Optional[str] = Field(default=None, max_length=30)
     is_blocked: Optional[bool] = None
+    department_name: Optional[str] = Field(default=None, max_length=200)
+    degree_program: Optional[str] = Field(default=None, max_length=160)
 
 
 class AdminUniversityCreate(BaseModel):
@@ -105,7 +107,17 @@ def update_admin_student(
             raise HTTPException(status_code=403, detail="Protected administrator account cannot be blocked")
         if payload.role is not None and payload.role != "admin":
             raise HTTPException(status_code=403, detail="Protected administrator role cannot be modified")
-    for k, v in payload.model_dump(exclude_unset=True).items():
+    data = payload.model_dump(exclude_unset=True)
+    dept_name = data.pop("department_name", None)
+    if dept_name is not None and dept_name.strip() and user.university_id:
+        _, resolved_dept_id = resolve_university_and_department(
+            db,
+            university_id=user.university_id,
+            department_name=dept_name.strip(),
+        )
+        if resolved_dept_id is not None:
+            user.department_id = resolved_dept_id
+    for k, v in data.items():
         setattr(user, k, v.strip() if isinstance(v, str) else v)
     db.commit()
     return {"id": user.id, "full_name": user.full_name, "role": user.role, "is_blocked": user.is_blocked}
