@@ -7,6 +7,7 @@ import { SEMESTERS } from "@/lib/constants";
 import { getInitials } from "@/lib/utils";
 import { CardGridSkeleton } from "@/components/Skeletons";
 import { EmptyState } from "@/components/EmptyState";
+import { Eye } from "lucide-react";
 
 export default function StudentsCommunityPage() {
   const [students, setStudents] = useState<PublicStudentSummary[]>([]);

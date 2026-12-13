@@ -81,6 +81,7 @@ class UserMeResponse(BaseModel):
     linkedin_url: Optional[str] = None
     portfolio_url: Optional[str] = None
     is_university_email_verified: bool
+    profile_view_count: int = 0
     role: str
     profile_completed: bool
     created_at: datetime
@@ -100,6 +101,7 @@ class PublicStudentSummary(BaseModel):
     bio: Optional[str] = None
     skills: Optional[str] = None
     is_university_email_verified: bool
+    profile_view_count: int = 0
 
     model_config = {"from_attributes": True}
 

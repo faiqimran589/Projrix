@@ -83,6 +83,7 @@ export interface UserMe {
   linkedin_url?: string | null;
   portfolio_url?: string | null;
   is_university_email_verified: boolean;
+  profile_view_count?: number;
   role: "student" | "admin";
   profile_completed: boolean;
   created_at: string;
@@ -100,6 +101,7 @@ export interface PublicStudentSummary {
   bio?: string | null;
   skills?: string | null;
   is_university_email_verified: boolean;
+  profile_view_count?: number;
 }
 
 export interface PublicStudentDetail extends PublicStudentSummary {
