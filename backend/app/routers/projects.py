@@ -173,7 +173,16 @@ def get_my_projects(
 ):
     items = (
         _base_project_query(db)
-        .filter(Project.owner_id == current_user.id)
+        .filter(
+            or_(
+                Project.owner_id == current_user.id,
+                Project.id.in_(
+                    db.query(ProjectContributor.project_id).filter(
+                        ProjectContributor.user_id == current_user.id
+                    )
+                ),
+            )
+        )
         .order_by(Project.created_at.desc())
         .all()
     )
