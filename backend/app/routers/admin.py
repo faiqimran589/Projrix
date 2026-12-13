@@ -433,6 +433,28 @@ def create_admin_campus(
     return {"id": campus.id, "name": campus.name, "university_id": campus.university_id, "status": campus.status}
 
 
+@router.patch("/campuses/{campus_id}")
+def update_admin_campus(
+    campus_id: int,
+    payload: dict,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    campus = db.get(Campus, campus_id)
+    if not campus:
+        raise HTTPException(status_code=404, detail="Campus not found")
+    allowed = {
+        "name", "short_description", "detailed_description", "address",
+        "city", "province", "contact_number", "contact_email", "status",
+    }
+    for k, v in payload.items():
+        if k in allowed:
+            setattr(campus, k, v.strip() if isinstance(v, str) else v)
+    db.commit()
+    db.refresh(campus)
+    return {"id": campus.id, "name": campus.name, "status": campus.status}
+
+
 @router.delete("/campuses/{campus_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_admin_campus(
     campus_id: int,
@@ -476,6 +498,25 @@ def create_admin_faculty(
 ):
     faculty = Faculty(**payload.model_dump())
     db.add(faculty)
+    db.commit()
+    db.refresh(faculty)
+    return {"id": faculty.id, "name": faculty.name}
+
+
+@router.patch("/faculties/{faculty_id}")
+def update_admin_faculty(
+    faculty_id: int,
+    payload: dict,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    faculty = db.get(Faculty, faculty_id)
+    if not faculty:
+        raise HTTPException(status_code=404, detail="Faculty not found")
+    for k in ("name", "description", "campus_id"):
+        if k in payload:
+            v = payload[k]
+            setattr(faculty, k, v.strip() if isinstance(v, str) else v)
     db.commit()
     db.refresh(faculty)
     return {"id": faculty.id, "name": faculty.name}
@@ -537,6 +578,25 @@ def create_admin_department(
     return {"id": dept.id, "name": dept.name}
 
 
+@router.patch("/departments/{department_id}")
+def update_admin_department(
+    department_id: int,
+    payload: dict,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    dept = db.get(Department, department_id)
+    if not dept:
+        raise HTTPException(status_code=404, detail="Department not found")
+    for k in ("name", "discipline", "campus_id", "faculty_id"):
+        if k in payload:
+            v = payload[k]
+            setattr(dept, k, v.strip() if isinstance(v, str) else v)
+    db.commit()
+    db.refresh(dept)
+    return {"id": dept.id, "name": dept.name, "discipline": dept.discipline}
+
+
 @router.delete("/departments/{department_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_admin_department(
     department_id: int,
@@ -591,6 +651,25 @@ def create_admin_degree_program(
 ):
     prog = DegreeProgram(**payload.model_dump())
     db.add(prog)
+    db.commit()
+    db.refresh(prog)
+    return {"id": prog.id, "name": prog.name, "level": prog.level}
+
+
+@router.patch("/degree-programs/{program_id}")
+def update_admin_degree_program(
+    program_id: int,
+    payload: dict,
+    admin_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    prog = db.get(DegreeProgram, program_id)
+    if not prog:
+        raise HTTPException(status_code=404, detail="Degree program not found")
+    for k in ("name", "level", "campus_id", "department_id"):
+        if k in payload:
+            v = payload[k]
+            setattr(prog, k, v.strip() if isinstance(v, str) else v)
     db.commit()
     db.refresh(prog)
     return {"id": prog.id, "name": prog.name, "level": prog.level}

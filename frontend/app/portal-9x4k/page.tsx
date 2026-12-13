@@ -8,6 +8,7 @@ import { PROJECT_STATUSES } from "@/lib/constants";
 import { useAuth } from "@/lib/auth-context";
 import { formatDate } from "@/lib/utils";
 import { EmptyState } from "@/components/EmptyState";
+import UniversityManagementPanel from "@/components/admin/UniversityManagementPanel";
 
 interface AdminOverview {
   total_students: number;
@@ -523,68 +524,11 @@ export default function AdminPortalPage() {
 
           {/* UNIVERSITIES TAB */}
           {tab === "universities" && (
-            <div className="flex flex-col gap-6">
-              <form
-                onSubmit={addUniversity}
-                className="flex flex-wrap gap-3 items-end border border-divider-line bg-pure-white p-5"
-              >
-                <label className="flex flex-col gap-1 flex-1 min-w-[220px]">
-                  <span className="font-label text-label-sm uppercase">University Name</span>
-                  <input
-                    value={newUniName}
-                    onChange={(e) => setNewUniName(e.target.value)}
-                    placeholder="e.g. Bahria University"
-                    className="rounded border border-divider-line bg-surface px-3 py-2 font-body text-body-md"
-                  />
-                </label>
-                <label className="flex flex-col gap-1 w-48">
-                  <span className="font-label text-label-sm uppercase">City</span>
-                  <input
-                    value={newUniCity}
-                    onChange={(e) => setNewUniCity(e.target.value)}
-                    placeholder="Islamabad"
-                    className="rounded border border-divider-line bg-surface px-3 py-2 font-body text-body-md"
-                  />
-                </label>
-                <button
-                  type="submit"
-                  className="rounded-full bg-primary px-6 py-2.5 text-on-primary font-label text-label-md hover:bg-primary-hover"
-                >
-                  Add University
-                </button>
-              </form>
-
-              <div className="overflow-x-auto border border-divider-line bg-pure-white">
-                <table className="w-full min-w-[640px] text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-on-surface bg-surface-container font-label text-label-sm uppercase">
-                      <th className="p-3.5">University</th>
-                      <th className="p-3.5">City</th>
-                      <th className="p-3.5">Projects</th>
-                      <th className="p-3.5 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-divider-line font-body text-body-sm">
-                    {universities.map((u) => (
-                      <tr key={u.id}>
-                        <td className="p-3.5 font-title text-label-lg">{u.name}</td>
-                        <td className="p-3.5">{u.city}</td>
-                        <td className="p-3.5 tabular-nums">{u.project_count}</td>
-                        <td className="p-3.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => deleteUniversity(u.id, u.name)}
-                            className="rounded-full border border-error px-3 py-1 font-label text-label-sm text-error"
-                          >
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <UniversityManagementPanel
+              universities={universities}
+              onRefresh={loadAll}
+              onError={(msg) => alert(msg)}
+            />
           )}
 
           {/* REPORTS TAB */}
