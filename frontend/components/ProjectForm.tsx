@@ -185,6 +185,11 @@ export function ProjectForm({ mode, initialProject }: ProjectFormProps) {
           body: JSON.stringify({
             ...values,
             technologies: selectedTechs,
+            contributors: contributors.map((c) => ({
+              user_id: c.user_id ?? null,
+              name: c.name,
+              role: c.role,
+            })),
           }),
         });
         router.push(`/projects/${updated.id}`);

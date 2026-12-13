@@ -370,10 +370,22 @@ def update_project(
         data["department_id"] = resolved_dept_id
 
     techs = data.pop("technologies", None)
+    contribs = data.pop("contributors", None)
     for key, val in data.items():
         if isinstance(val, str):
             val = val.strip() or None
         setattr(project, key, val)
+
+    if contribs is not None:
+        project.contributors.clear()
+        for c in contribs:
+            project.contributors.append(
+                ProjectContributor(
+                    user_id=c.get("user_id"),
+                    name=c["name"].strip(),
+                    role=(c.get("role") or "").strip(),
+                )
+            )
 
     if techs is not None:
         _sync_technologies(db, project, techs)

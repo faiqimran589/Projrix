@@ -96,6 +96,7 @@ class ProjectPatchRequest(BaseModel):
     department_name: Optional[str] = Field(default=None, max_length=200)
     degree_program: Optional[str] = Field(default=None, min_length=2, max_length=160)
     semester: Optional[int] = Field(default=None, ge=1, le=8)
+    contributors: Optional[List[dict]] = None
     section: Optional[str] = Field(default=None, max_length=20)
     github_url: Optional[str] = Field(default=None, max_length=500)
     demo_video_url: Optional[str] = Field(default=None, max_length=500)
