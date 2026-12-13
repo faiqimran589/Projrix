@@ -20,7 +20,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: `${APP_NAME} — National Student Project Discovery Platform`,
+  title: `${APP_NAME} — Where Students Meet Innovation.`,
   description:
     "Discover academic projects, final-year capstones, and student innovations across universities in Pakistan.",
 };
