@@ -62,12 +62,16 @@ def resolve_university_and_department(
         if existing_dept:
             resolved_dept_id = existing_dept.id
         else:
-            new_dept = Department(name=clean_dept, university_id=resolved_uni_id)
-            db.add(new_dept)
-            db.flush()
-            resolved_dept_id = new_dept.id
+            raise HTTPException(
+                status_code=400,
+                detail="Selected department does not exist for this university. Please choose an admin-configured department.",
+            )
     elif resolved_dept_id is not None:
-        if not db.get(Department, resolved_dept_id):
-            raise HTTPException(status_code=400, detail="Invalid department_id")
+        dept = db.get(Department, resolved_dept_id)
+        if not dept or (resolved_uni_id is not None and dept.university_id != resolved_uni_id):
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid department_id for the selected university",
+            )
 
     return resolved_uni_id, resolved_dept_id

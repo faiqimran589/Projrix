@@ -438,11 +438,24 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
                         <span className="font-label text-label-sm uppercase text-on-surface">
                           Department *
                         </span>
-                        <input
+                        <select
                           {...registerForm.register("department_name")}
-                          placeholder="e.g. Computer Science"
-                          className="rounded border border-divider-line bg-surface px-2.5 py-1.5 font-body text-body-sm"
-                        />
+                          disabled={loadingDepts || departments.length === 0}
+                          className="rounded border border-divider-line bg-surface px-2.5 py-1.5 font-body text-body-sm disabled:opacity-60"
+                        >
+                          <option value="">
+                            {loadingDepts
+                              ? "Loading departments..."
+                              : departments.length === 0
+                              ? "No departments available yet"
+                              : "Select department..."}
+                          </option>
+                          {departments.map((dept) => (
+                            <option key={dept.id} value={dept.name}>
+                              {dept.name}
+                            </option>
+                          ))}
+                        </select>
                         {(() => {
                           const uniName = registerForm.watch("university_name")?.trim().toLowerCase() || "";
                           const matchedUni = universities.find((u) => u.name.trim().toLowerCase() === uniName);
