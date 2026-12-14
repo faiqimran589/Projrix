@@ -162,7 +162,7 @@ export default function HomePage() {
           {/* Right: Featured Project Panel + 01 /05 Counter */}
           <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start relative">
             <div
-              className="pointer-events-none absolute -inset-4 rounded-3xl bg-primary-tint/25 blur-3xl -z-10"
+              className="pointer-events-none absolute -inset-10 sm:-inset-12 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(245,241,233,0.15)_0%,rgba(233,190,203,0.45)_45%,rgba(157,62,83,0.18)_75%,transparent_100%)] blur-3xl -z-10"
               aria-hidden="true"
             />
             <div className="sm:col-span-9 sm:border-l sm:border-on-surface-variant/60 sm:pl-6 flex flex-col gap-4 py-3 px-4 rounded-xl bg-surface/80 shadow-[0_20px_60px_-12px_rgba(157,62,83,0.38)] min-h-[240px]">
