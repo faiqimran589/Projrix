@@ -12,6 +12,7 @@ export default function UniversitiesPage() {
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [selectedUniId, setSelectedUniId] = useState<number | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<UniversityDetail | null>(null);
+  const [selectedCampusId, setSelectedCampusId] = useState<number | null>(null);
   const [departments, setDepartments] = useState<DepartmentMini[]>([]);
 
   const [search, setSearch] = useState("");
@@ -48,6 +49,7 @@ export default function UniversitiesPage() {
       .then((detail) => {
         setSelectedDetail(detail);
         setDepartments(detail.departments || []);
+        setSelectedCampusId(detail.campuses?.[0]?.id ?? null);
       })
       .catch(() => {});
   }, [selectedUniId]);
@@ -319,28 +321,43 @@ export default function UniversitiesPage() {
 
                     {selectedDetail.campuses && selectedDetail.campuses.length > 0 && (
                       <div>
-                        <h4 className="font-label text-label-sm uppercase text-primary mb-3">
-                          Campuses ({selectedDetail.campuses.length})
-                        </h4>
+                        <div className="flex items-center justify-between gap-4 mb-3">
+                          <h4 className="font-label text-label-sm uppercase text-primary">
+                            Step 02 — Campuses
+                          </h4>
+                          <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
+                            {selectedDetail.campuses.length} Campuses
+                          </span>
+                        </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {selectedDetail.campuses.map((c) => (
-                            <div
-                              key={c.id}
-                              className="border border-divider-line bg-pure-white p-4 flex items-center justify-between gap-2"
-                            >
-                              <div>
-                                <p className="font-title text-label-lg text-on-surface">{c.name}</p>
-                                <p className="font-body text-body-sm text-on-surface-variant">
-                                  {c.city}{c.province ? `, ${c.province}` : ""}
-                                </p>
-                              </div>
-                              {c.is_primary && (
-                                <span className="bg-primary text-on-primary px-2 py-0.5 font-label text-[10px] uppercase shrink-0">
-                                  Primary
-                                </span>
-                              )}
-                            </div>
-                          ))}
+                          {selectedDetail.campuses.map((c) => {
+                            const isSelected = selectedCampusId === c.id;
+                            const deptCount = departments.filter(
+                              (d) => d.campus_id === c.id || (c.is_primary && !d.campus_id)
+                            ).length;
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                onClick={() => setSelectedCampusId(c.id)}
+                                className={`text-left border p-4 transition-colors flex flex-col justify-between gap-3 ${
+                                  isSelected
+                                    ? "border-on-surface bg-dark-surface text-pure-white"
+                                    : "border-divider-line bg-pure-white text-on-surface hover:border-primary"
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2 text-[10px] font-label uppercase opacity-80">
+                                  <span>{c.city}</span>
+                                  <span>{c.is_primary ? "Main Campus" : "Campus"}</span>
+                                </div>
+                                <p className="font-headline text-headline-sm">{c.name}</p>
+                                <div className="flex items-center justify-between text-xs opacity-80 border-t border-current/15 pt-2">
+                                  <span>{deptCount} Departments</span>
+                                  <span>{c.province || ""}</span>
+                                </div>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
