@@ -8,6 +8,7 @@ export interface DepartmentMini {
   id: number;
   name: string;
   university_id?: number;
+  campus_id?: number | null;
 }
 
 export interface University extends UniversityMini {
