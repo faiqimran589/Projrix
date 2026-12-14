@@ -75,6 +75,7 @@ export default function AdminPortalPage() {
   const [reports, setReports] = useState<ReportItem[]>([]);
 
   const [studentSearch, setStudentSearch] = useState("");
+  const [inspectedStudentId, setInspectedStudentId] = useState<number | null>(null);
   const [projectSearch, setProjectSearch] = useState("");
   const [newUniName, setNewUniName] = useState("");
   const [newUniCity, setNewUniCity] = useState("");
@@ -444,58 +445,149 @@ export default function AdminPortalPage() {
           {/* STUDENTS TAB (Includes Private Phone Numbers) */}
           {tab === "students" && (
             <div className="flex flex-col gap-4">
-              <input
-                type="search"
-                value={studentSearch}
-                onChange={(e) => setStudentSearch(e.target.value)}
-                placeholder="Search students by name, email, or phone..."
-                className="max-w-md rounded border border-divider-line bg-pure-white px-3.5 py-2 font-body text-body-md"
-              />
-              <div className="overflow-x-auto border border-divider-line bg-pure-white">
-                <table className="w-full min-w-[640px] text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-on-surface bg-surface-container font-label text-label-sm uppercase">
-                      <th className="p-3.5">Student</th>
-                      <th className="p-3.5">Email &amp; Phone (Admin Only)</th>
-                      <th className="p-3.5">Academic Info</th>
-                      <th className="p-3.5">Projects</th>
-                      <th className="p-3.5 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-divider-line font-body text-body-sm">
-                    {filteredStudents.map((s) => (
-                      <tr key={s.id}>
-                        <td className="p-3.5">
-                          <Link
-                            href={`/students/${s.id}`}
-                            className="font-title text-label-lg text-primary underline underline-offset-4"
-                          >
-                            {s.full_name}
-                          </Link>
-                          <p className="text-on-surface-variant uppercase text-label-sm">
-                            {s.role}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <input
+                  type="search"
+                  value={studentSearch}
+                  onChange={(e) => setStudentSearch(e.target.value)}
+                  placeholder="Search students by name, email, or phone..."
+                  className="max-w-md flex-1 rounded border border-divider-line bg-pure-white px-3.5 py-2 font-body text-body-md"
+                />
+                <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                  {filteredStudents.length} students
+                </span>
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-8 overflow-x-auto border border-divider-line bg-pure-white">
+                  <table className="w-full min-w-[600px] text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-on-surface bg-surface-container font-label text-label-sm uppercase">
+                        <th className="p-3.5">Student</th>
+                        <th className="p-3.5">Academic Info</th>
+                        <th className="p-3.5">Projects</th>
+                        <th className="p-3.5">Status</th>
+                        <th className="p-3.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-divider-line font-body text-body-sm">
+                      {filteredStudents.map((s) => (
+                        <tr
+                          key={s.id}
+                          className={inspectedStudentId === s.id ? "bg-surface-container/60" : "hover:bg-surface-container/30"}
+                        >
+                          <td className="p-3.5">
+                            <p className="font-title text-label-lg text-on-surface">{s.full_name}</p>
+                            <p className="text-on-surface-variant text-xs">{s.email}</p>
+                          </td>
+                          <td className="p-3.5">
+                            <p className="text-on-surface">{s.university_name || "—"}</p>
+                            <p className="text-on-surface-variant text-xs">
+                              {s.department_name || "—"} · {s.degree_program || "—"}
+                            </p>
+                          </td>
+                          <td className="p-3.5 tabular-nums">{s.project_count}</td>
+                          <td className="p-3.5">
+                            <span
+                              className={`inline-block rounded px-2 py-0.5 font-label text-[10px] uppercase ${
+                                s.is_blocked
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-emerald-100 text-emerald-800"
+                              }`}
+                            >
+                              {s.is_blocked ? "Blocked" : "Verified"}
+                            </span>
+                          </td>
+                          <td className="p-3.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setInspectedStudentId(s.id)}
+                              className="font-label text-label-sm text-primary underline underline-offset-4 hover:text-primary-hover"
+                            >
+                              Inspect
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* RECORD INSPECTOR */}
+                <div className="lg:col-span-4 border border-divider-line bg-pure-white p-5 space-y-4">
+                  {(() => {
+                    const st =
+                      filteredStudents.find((x) => x.id === inspectedStudentId) ||
+                      filteredStudents[0] ||
+                      null;
+                    if (!st) {
+                      return (
+                        <p className="font-body text-body-sm text-on-surface-variant">
+                          Select a student to inspect their record.
+                        </p>
+                      );
+                    }
+                    return (
+                      <>
+                        <div className="flex items-center justify-between border-b border-divider-line pb-2">
+                          <span className="font-label text-label-sm uppercase text-primary">
+                            Record Inspector
+                          </span>
+                          <span className="font-label text-label-sm uppercase text-on-surface-variant">
+                            STUDENT · STU-{st.id}
+                          </span>
+                        </div>
+                        <div>
+                          <h3 className="font-headline text-headline-md text-on-surface">
+                            {st.full_name}
+                          </h3>
+                          <p className="font-body text-body-sm text-on-surface-variant">{st.email}</p>
+                          <p className="font-body text-body-sm text-primary font-semibold mt-0.5">
+                            {st.phone_number || "No phone provided"}
                           </p>
-                        </td>
-                        <td className="p-3.5">
-                          <p className="text-on-surface">{s.email}</p>
-                          <p className="text-primary font-semibold">
-                            {s.phone_number || "No phone provided"}
-                          </p>
-                        </td>
-                        <td className="p-3.5">
-                          <p className="text-on-surface">{s.university_name || "—"}</p>
-                          <p className="text-on-surface-variant">
-                            {s.department_name || "—"} · {s.degree_program || "—"}
-                            {s.semester ? ` · Sem ${s.semester}` : ""}
-                          </p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 border-t border-divider-line pt-3 text-xs">
+                          <div>
+                            <span className="font-label uppercase text-on-surface-variant block">
+                              University
+                            </span>
+                            <span className="font-semibold text-on-surface">
+                              {st.university_name || "—"}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-label uppercase text-on-surface-variant block">
+                              Department
+                            </span>
+                            <span className="font-semibold text-on-surface">
+                              {st.department_name || "—"}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-label uppercase text-on-surface-variant block">
+                              Degree
+                            </span>
+                            <span className="font-semibold text-on-surface">
+                              {st.degree_program || "—"}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="font-label uppercase text-on-surface-variant block">
+                              Semester
+                            </span>
+                            <span className="font-semibold text-on-surface">
+                              {st.semester ? `Semester ${st.semester}` : "—"}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-2 pt-2">
                           <button
                             type="button"
                             onClick={async () => {
-                              const dept = prompt("Department name:", s.department_name || "");
+                              const dept = prompt("Department name:", st.department_name || "");
                               if (dept === null) return;
-                              const deg = prompt("Degree program:", s.degree_program || "");
+                              const deg = prompt("Degree program:", st.degree_program || "");
                               if (deg === null) return;
-                              await apiFetch(`/admin/students/${s.id}`, {
+                              await apiFetch(`/admin/students/${st.id}`, {
                                 method: "PATCH",
                                 body: JSON.stringify({
                                   department_name: dept.trim(),
@@ -504,40 +596,39 @@ export default function AdminPortalPage() {
                               });
                               await loadAll();
                             }}
-                            className="mt-1 text-[11px] font-semibold text-primary hover:underline"
+                            className="w-full rounded-full border border-divider-line py-2 font-label text-label-md text-on-surface hover:bg-surface-container"
                           >
                             Edit Dept &amp; Degree
                           </button>
-                        </td>
-                        <td className="p-3.5 tabular-nums">{s.project_count}</td>
-                        <td className="p-3.5 text-right">
-                          {s.id !== user.id && (
-                            <div className="inline-flex flex-wrap justify-end gap-2">
-                              <button
-                                type="button"
-                                onClick={() => toggleBlockStudent(s)}
-                                className={`rounded-full px-3 py-1 font-label text-label-sm border ${
-                                  s.is_blocked
-                                    ? "border-primary text-primary hover:bg-surface-container"
-                                    : "border-on-surface text-on-surface hover:bg-surface-container"
-                                }`}
-                              >
-                                {s.is_blocked ? "Unblock" : "Block"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => deleteStudent(s.id, s.full_name)}
-                                className="rounded-full bg-error px-3 py-1 text-on-error font-label text-label-sm"
-                              >
-                                Remove
-                              </button>
-                            </div>
+                          {st.id !== user.id && (
+                            <button
+                              type="button"
+                              onClick={() => toggleBlockStudent(st)}
+                              className="w-full rounded-full bg-primary py-2 font-label text-label-md text-on-primary hover:bg-primary-hover"
+                            >
+                              {st.is_blocked ? "Unblock Account" : "Suspend Account"}
+                            </button>
                           )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                          <Link
+                            href={`/students/${st.id}`}
+                            className="w-full rounded-full border border-on-surface py-2 text-center font-label text-label-md text-on-surface hover:bg-surface-container"
+                          >
+                            Open Student Profile &rarr;
+                          </Link>
+                          {st.id !== user.id && (
+                            <button
+                              type="button"
+                              onClick={() => deleteStudent(st.id, st.full_name)}
+                              className="w-full rounded-full bg-error py-2 font-label text-label-md text-on-error"
+                            >
+                              Remove Student
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    );
+                  })()}
+                </div>
               </div>
             </div>
           )}
