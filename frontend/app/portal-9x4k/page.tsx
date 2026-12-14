@@ -578,6 +578,14 @@ export default function AdminPortalPage() {
                               {st.semester ? `Semester ${st.semester}` : "—"}
                             </span>
                           </div>
+                          <div className="col-span-2">
+                            <span className="font-label uppercase text-on-surface-variant block">
+                              Joined
+                            </span>
+                            <span className="font-semibold text-on-surface">
+                              {st.created_at ? formatDate(st.created_at) : "—"}
+                            </span>
+                          </div>
                         </div>
                         <div className="flex flex-col gap-2 pt-2">
                           <button
