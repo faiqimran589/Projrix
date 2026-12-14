@@ -60,11 +60,13 @@ export function AuthPortal({ initialTab }: { initialTab: "login" | "register" })
 
   const selectedUniName = registerForm.watch("university_name");
   useEffect(() => {
-    registerForm.setValue("department_name", "");
-    const name = selectedUniName?.trim().toLowerCase() || "";
-    const matched = universities.find((u) => u.name.trim().toLowerCase() === name);
+    const name = selectedUniName?.trim().replace(/\s+/g, " ").toLowerCase() || "";
+    const matched = universities.find(
+      (u) => u.name.trim().replace(/\s+/g, " ").toLowerCase() === name
+    );
     if (!matched) {
       setDepartments([]);
+      setDegreePrograms([]);
       return;
     }
     setLoadingDepts(true);

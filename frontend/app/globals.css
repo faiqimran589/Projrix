@@ -32,3 +32,37 @@
   direction: ltr;
   vertical-align: middle;
 }
+
+/* Projrix Brand Dropdown Styling */
+select {
+  background-color: #F5F1E9;
+  color: #171717;
+  border-color: rgba(23, 23, 23, 0.2);
+}
+
+select:focus {
+  border-color: #741F35;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(116, 31, 53, 0.15);
+}
+
+select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+select option {
+  background-color: #F5F1E9;
+  color: #171717;
+}
+
+select option:hover,
+select option:focus {
+  background-color: #E9E0D5;
+  color: #171717;
+}
+
+select option:checked {
+  background-color: #741F35;
+  color: #FFFFFF;
+}
