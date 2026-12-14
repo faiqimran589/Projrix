@@ -317,6 +317,34 @@ export default function UniversitiesPage() {
                       </Link>
                     </div>
 
+                    {selectedDetail.campuses && selectedDetail.campuses.length > 0 && (
+                      <div>
+                        <h4 className="font-label text-label-sm uppercase text-primary mb-3">
+                          Campuses ({selectedDetail.campuses.length})
+                        </h4>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {selectedDetail.campuses.map((c) => (
+                            <div
+                              key={c.id}
+                              className="border border-divider-line bg-pure-white p-4 flex items-center justify-between gap-2"
+                            >
+                              <div>
+                                <p className="font-title text-label-lg text-on-surface">{c.name}</p>
+                                <p className="font-body text-body-sm text-on-surface-variant">
+                                  {c.city}{c.province ? `, ${c.province}` : ""}
+                                </p>
+                              </div>
+                              {c.is_primary && (
+                                <span className="bg-primary text-on-primary px-2 py-0.5 font-label text-[10px] uppercase shrink-0">
+                                  Primary
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="flex flex-col gap-4">
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2">
